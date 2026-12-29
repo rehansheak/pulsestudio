@@ -130,7 +130,7 @@ export default function BookPage() {
         <p className="say" style={{ marginTop: 12 }}>
           {shelf.length ? `You made all of this, and it isn't anywhere else. The whole book takes up ${bookSize(book)}.` : "Every tune you draw is kept here, with everything you do to it."}
         </p>
-        {!shelf.length && <button className="btn" style={{ marginTop: 16 }} onClick={() => router.push("/")}>Draw one</button>}
+        {!shelf.length && <button className="btn" style={{ marginTop: 16 }} onClick={() => router.push("/tunes")}>Draw one</button>}
       </div>
       {!!shelf.length && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 44vw), 1fr))", gap: 3, width: "100%", maxWidth: 900, margin: "10px auto 0" }}>

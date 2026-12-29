@@ -9,7 +9,7 @@ import Inks from "@/components/Inks";
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: "Draw a tune with your finger, then learn music theory by changing it. Twelve labs, twelve variations, all yours.",
+  description: "Learn how music works by ear. Twenty short lessons, practice that comes back before you forget, and your own tunes to try it on.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ff9f8c",
+  themeColor: "#bfe4f2",
 };
 
 export default function RootLayout({

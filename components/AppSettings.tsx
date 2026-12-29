@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { clearProgress } from "@/lib/sessionProgress";
+import { clearLearner } from "@/lib/learner";
 import { feelBeat, isNative, reminderTime, setFeelBeat, setReminder } from "@/lib/native";
 import { clearBook } from "@/lib/tunes";
 
@@ -44,7 +44,7 @@ export default function AppSettings({ onCleared }: { onCleared: () => void }) {
       {native && (
         <div className="choices" style={{ marginTop: 12 }}>
           <Switch on={feel} title="Feel the beat" onChange={(on) => { setFeel(on); setFeelBeat(on); }}>The phone taps your hand on every click.</Switch>
-          <Switch on={time !== null} title="Daily reminder" onChange={(on) => void change(on ? "17:00" : null)}>One a day, at the time you choose.</Switch>
+          <Switch on={time !== null} title="Daily reminder" onChange={(on) => void change(on ? "17:00" : null)}>One a day, when you like to practise.</Switch>
           {time !== null && (
             <label className="choice" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               Remind me at
@@ -55,9 +55,9 @@ export default function AppSettings({ onCleared }: { onCleared: () => void }) {
       )}
       {asking ? (
         <div role="alertdialog" aria-label="Erase everything?" style={{ marginTop: 12 }}>
-          <p>Erase every tune, variation and score? This can&rsquo;t be undone.</p>
+          <p>Erase your progress and every tune you wrote? This can&rsquo;t be undone.</p>
           <div className="row" style={{ marginTop: 12 }}>
-            <button className="btn line" onClick={() => { clearBook(); clearProgress(); setAsking(false); setNote("Everything was erased."); onCleared(); }}>Erase everything</button>
+            <button className="btn line" onClick={() => { clearBook(); clearLearner(); setAsking(false); setNote("Everything was erased."); onCleared(); }}>Erase everything</button>
             <button className="btn" onClick={() => setAsking(false)}>Keep it</button>
           </div>
         </div>

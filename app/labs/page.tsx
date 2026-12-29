@@ -13,7 +13,7 @@ export default function LabsPage() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   useEffect(() => {
-    if (ready && !tune) router.replace("/");
+    if (ready && !tune) router.replace("/tunes");
   }, [ready, tune, router]);
   if (!ready || !tune) return <main className="sheet" />;
 

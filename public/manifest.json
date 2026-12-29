@@ -1,7 +1,7 @@
 {
   "name": "PulseStudio",
   "short_name": "PulseStudio",
-  "description": "Draw a tune with your finger, then learn music theory by changing it.",
+  "description": "Learn how music works by ear. Twenty short lessons and practice that comes back before you forget.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,8 +9,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#ff9f8c",
-  "theme_color": "#ff9f8c",
+  "background_color": "#bfe4f2",
+  "theme_color": "#bfe4f2",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

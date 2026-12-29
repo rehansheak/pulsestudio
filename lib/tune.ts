@@ -1,7 +1,7 @@
 // A tune, and everything a lab can do to it. No browser APIs, so all of it is tested.
 // The drawing and the sound are both made from render(), so the picture is always what you hear.
 import type { LabId } from "./labs.ts";
-import type { Clip, Sound } from "./questions.ts";
+import type { Clip, Sound } from "./sound.ts";
 
 /** Two bars of eighth notes. */
 export const STEPS = 16;

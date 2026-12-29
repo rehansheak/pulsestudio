@@ -107,7 +107,9 @@ export default function Skyline({
             className={`block${b.changed ? " changed" : ""}${on ? " on" : ""}`}
             onPointerDown={onTapNote && b.note !== undefined ? () => onTapNote(b.note!) : undefined}
             style={{ left: pct(b.at / blocks.length), width: `calc(${pct((b.end - b.at) / blocks.length)} - ${gap}px)`, height: pct(h(b.midi)) }}
-          />
+          >
+            {label && <span className="peek" aria-hidden><i /><i /></span>}
+          </div>
         );
       })}
       {!hidden && a.voice?.map((d, i) => d === null || d === undefined ? null : (

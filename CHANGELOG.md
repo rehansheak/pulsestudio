@@ -1,5 +1,22 @@
 # Changelog
 
+## December 29, 2026, second pass
+
+**It teaches now**
+- A guided course of twenty lessons: Home, Beat, Steps, Chords, Reading. The first launch opens lesson one.
+- Every lesson asks before it explains, says why after every answer, and plays your answer beside the right one.
+- Questions you miss come back at the end. Skills come back days later in Practice, in a mixed round, just before you'd lose them.
+- You shows your first answers next to your latest ones.
+
+**The notes are characters**
+- Do, re, mi, fa, sol, la and ti each have a shape and a manner that match what they do. You can poke them, slide along them, and guess who's singing with the lights off.
+- You can tap a beat, copy a rhythm, build a chord, put chords in order, drag notes onto a staff, and play a line back.
+
+**Moved and removed**
+- The menu is Learn, Practice, Tunes and You. The labs, the book and the daily rule are all in Tunes.
+- The separate listening test and its area scores are gone. Practice does that job on what you've learned.
+- New icon and launch screen.
+
 ## December 29, 2026
 
 **One tune, twelve labs**

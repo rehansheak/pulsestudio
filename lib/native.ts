@@ -63,7 +63,7 @@ export async function setReminder(time: string | null): Promise<boolean> {
   await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
   await LocalNotifications.schedule({
     notifications: [
-      { id: REMINDER_ID, title: APP_NAME, body: "Two bars. What does today sound like?", schedule: { on, repeats: true } },
+      { id: REMINDER_ID, title: APP_NAME, body: "A few minutes keeps your ear awake.", schedule: { on, repeats: true } },
     ],
   });
   write(REMIND_KEY, time);

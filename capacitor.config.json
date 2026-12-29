@@ -2,7 +2,7 @@
   "appId": "com.rehansheak.pulsestudio",
   "appName": "PulseStudio",
   "webDir": "out",
-  "backgroundColor": "#ff9f8c",
+  "backgroundColor": "#bfe4f2",
   "server": {
     "androidScheme": "https"
   },
@@ -13,7 +13,7 @@
     "SplashScreen": {
       "launchAutoHide": true,
       "launchShowDuration": 3000,
-      "backgroundColor": "#ff9f8c"
+      "backgroundColor": "#bfe4f2"
     }
   }
 }

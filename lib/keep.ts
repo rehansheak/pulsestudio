@@ -5,7 +5,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 
-export const KEPT_KEYS = ["pulsestudio-tunes", "music-lab-progress", "pulsestudio-feel-beat", "pulsestudio-reminder"];
+export const KEPT_KEYS = ["pulsestudio-tunes", "pulsestudio-learner", "pulsestudio-feel-beat", "pulsestudio-reminder"];
 
 export function readKept(key: string): string | null {
   try {
@@ -26,8 +26,11 @@ export function writeKept(key: string, value: string | null): void {
   void (value === null ? Preferences.remove({ key }) : Preferences.set({ key, value })).catch(() => {});
 }
 
-/** Run once before the first screen. */
-export async function restoreKept(): Promise<void> {
+let restoring: Promise<void> | null = null;
+/** Wait for this before the first screen. */
+export const restoreKept = () => (restoring ??= restore());
+
+async function restore(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   await Promise.all(
     KEPT_KEYS.map(async (key) => {

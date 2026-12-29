@@ -49,6 +49,7 @@ function save(next: Book) {
   listeners.forEach((l) => l());
 }
 
+export const readBook = () => load();
 export const rereadBook = () => listeners.forEach((l) => l());
 
 function subscribe(l: () => void) {

@@ -17,11 +17,11 @@ export default function PrivacyPage() {
         </p>
         <h2>What stays on your device</h2>
         <p>
-          Your tunes, scores, practice time and settings are saved on your own phone or in your own browser so the app
+          Your progress, answers, tunes and settings are saved on your own phone or in your own browser so the app
           can pick up where you left off. They aren&rsquo;t sent to us or to anyone else.
         </p>
         <p>
-          To erase them, open Ear, scroll to Settings and choose &ldquo;Erase everything.&rdquo; Deleting the app also
+          To erase them, open You, scroll to Settings and choose &ldquo;Erase everything.&rdquo; Deleting the app also
           removes them. If you back up your phone, your backup may include them. When you share a tune, the sound file
           goes only where you send it.
         </p>

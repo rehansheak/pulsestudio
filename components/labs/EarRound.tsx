@@ -1,17 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useLabActivity } from "@/components/LabSessionContext";
 import { getPlaybackGeneration, playEvents, stopAllAudio, waitForAudio } from "@/lib/audio";
 import { EAR_ROUNDS, makeEarQuestion } from "@/lib/ear";
 import type { Lab } from "@/lib/labs";
 import { buzz } from "@/lib/native";
-import { recordLabQuizScore } from "@/lib/sessionProgress";
 import { type Tune, saveEar } from "@/lib/tunes";
 
 /** Five questions on what you just did, made from your own tune. The skyline goes flat so only your ears can help. */
 export default function EarRound({ lab, tune, top, onDone }: { lab: Lab; tune: Tune; top: ReactNode; onDone: (right: number) => void }) {
-  const active = useLabActivity();
   const [round, setRound] = useState(0);
   const [question, setQuestion] = useState(() => makeEarQuestion(lab.id, tune.theme, 0));
   const [playing, setPlaying] = useState<number | null>(null);
@@ -46,7 +43,6 @@ export default function EarRound({ lab, tune, top, onDone }: { lab: Lab; tune: T
     stopAllAudio();
     setPlaying(null);
     setPicked(i);
-    active?.(2);
     const ok = i === question.correctIndex;
     if (ok) right.current += 1;
     buzz(ok ? "right" : "wrong");
@@ -54,7 +50,6 @@ export default function EarRound({ lab, tune, top, onDone }: { lab: Lab; tune: T
   const next = () => {
     if (round + 1 === EAR_ROUNDS) {
       saveEar(tune.id, lab.id, right.current);
-      recordLabQuizScore(lab.id, (100 * right.current) / EAR_ROUNDS);
       onDone(right.current);
       return;
     }

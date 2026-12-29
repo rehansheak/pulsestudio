@@ -2,8 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Two inks per tune, set by <Inks>. White is only for what you changed. */
+/* Two inks per screen, set by <Inks>. On tune screens white is only for what you changed. */
 :root {
+  --n0: #e2412e;
+  --n1: #f28a1b;
+  --n2: #ffcb2d;
+  --n3: #2f9a58;
+  --n4: #2a76d9;
+  --n5: #7d4fc9;
+  --n6: #ef6ba6;
+  --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+
   --ground: #ff9f8c;
   --ink: #4b0f26;
   --changed: #ffffff;
@@ -230,6 +239,30 @@ button {
 .skyline .block.changed.on {
   box-shadow: 0 12px 0 0 var(--changed);
 }
+/* Every note you write has someone in it. */
+.skyline .peek {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.skyline .peek i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 55%, var(--ink) 0 2.2px, #fff 2.7px);
+  animation: blink 5.2s linear infinite;
+}
+.skyline .block.changed .peek i {
+  background: var(--ink);
+}
+.skyline .block.on .peek i {
+  transform: scale(1.35);
+  animation: none;
+}
 .skyline .low {
   position: absolute;
   bottom: 0;
@@ -310,6 +343,989 @@ input[type="range"]::-moz-range-thumb {
   right: 22%;
   height: 6px;
   background: var(--ground);
+}
+
+/* A piece of the page printed in its own two inks */
+.inked {
+  --ink-soft: color-mix(in srgb, var(--ink) 82%, var(--ground));
+  --ink-line: color-mix(in srgb, var(--ink) 26%, var(--ground));
+  --on-ink: var(--ground);
+  --on-ink-soft: color-mix(in srgb, var(--ground) 80%, var(--ink));
+  --on-ink-line: color-mix(in srgb, var(--ground) 32%, var(--ink));
+  background: var(--ground);
+  color: var(--ink);
+}
+
+/* The seven notes */
+.note {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+  transition: height 420ms var(--spring);
+}
+.note .idle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 100%;
+  animation: breathe 3.4s ease-in-out var(--wait) infinite;
+}
+.note .top {
+  display: block;
+  width: 100%;
+  height: 24px;
+  flex: none;
+  fill: var(--note);
+  overflow: visible;
+}
+.note .body {
+  flex: 1;
+  margin-top: -1px;
+  background: var(--note);
+}
+.note .face {
+  position: absolute;
+  top: 27px;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.note .eyes {
+  display: flex;
+  gap: 3px;
+  animation: blink 4.6s linear var(--wait) infinite;
+}
+.note .eyes i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+}
+.note .eyes i::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #14162e;
+  transform: translateX(calc(var(--look) * 3px));
+  transition: transform 140ms;
+}
+/* Mi and la are easygoing, so their lids sit low. Ti never relaxes. */
+.note.n2 .eyes i::before,
+.note.n5 .eyes i::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 5px;
+  background: color-mix(in srgb, var(--note) 82%, #14162e);
+}
+.note.n6 .eyes i {
+  width: 16px;
+  height: 16px;
+}
+.note.n6 .eyes i::after {
+  left: 5px;
+  width: 6px;
+  height: 6px;
+}
+.note .face b {
+  width: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: #14162e;
+  transition: height 90ms, width 90ms, border-radius 90ms;
+}
+.note.singing .face b {
+  width: 12px;
+  height: 14px;
+  border-radius: 50%;
+}
+.note.happy .face b {
+  width: 14px;
+  height: 8px;
+  border-radius: 1px 1px 9px 9px;
+}
+.note.happy .idle {
+  animation: hop 620ms var(--wait) cubic-bezier(0.3, 0, 0.4, 1) 3;
+}
+.note.sorry .face b {
+  width: 12px;
+  height: 6px;
+  border-radius: 9px 9px 1px 1px;
+}
+.note.sorry .idle {
+  animation: shake 420ms ease-in-out 1;
+}
+.note.asleep .eyes {
+  animation: none;
+  transform: scaleY(0.2);
+}
+.note.asleep .eyes i {
+  background: #14162e;
+}
+.note.asleep .idle {
+  animation: snooze 4.2s ease-in-out var(--wait) infinite;
+}
+.note.asleep .face b {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+/* Each restless note strains toward the place it wants to go. */
+.note.stuck .idle {
+  animation: strain-left 900ms ease-in-out infinite;
+}
+.note.stuck.n6 .idle {
+  animation-name: strain-right;
+}
+.note.dark .top,
+.note.dark .body,
+.note.dark .face b {
+  opacity: 0;
+}
+.note.dark.singing .eyes i {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+}
+.note .top,
+.note .body,
+.note .face b {
+  transition: opacity 260ms, height 90ms, width 90ms;
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.015, 0.985); }
+}
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.94); }
+  45% { transform: translateY(-22px) scale(0.96, 1.05); }
+}
+@keyframes shake {
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+@keyframes snooze {
+  0%, 100% { transform: rotate(-1.6deg) scaleY(0.96); }
+  50% { transform: rotate(1deg) scaleY(1); }
+}
+@keyframes strain-left {
+  50% { transform: skewX(2.4deg) scaleY(1.01); }
+}
+@keyframes strain-right {
+  50% { transform: skewX(-2.6deg) scaleY(1.04); }
+}
+
+/* Notes standing in a row on the ground */
+.cast {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 12px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cast .spot {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 86px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-self: stretch;
+}
+.cast .tag,
+.slots .tag {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  font-weight: 720;
+  font-size: 16px;
+  color: var(--ink);
+}
+.cast .spot .note {
+  opacity: calc(1 - var(--faint, 0) * 0.62);
+}
+.cast .tag.faint {
+  opacity: 0.6;
+}
+.stage.night .tag,
+.cast.dark .tag {
+  color: #fff;
+}
+.bits {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.bits i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: var(--n);
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1.25));
+  opacity: 0;
+  animation: fling 760ms cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+@keyframes fling {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--r) * -1.25)) rotate(200deg); }
+}
+
+/* Inside a lesson: one thing on the screen at a time */
+.play {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: max(env(safe-area-inset-top), 10px);
+}
+.playbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 var(--side) 0 var(--side);
+}
+.progress {
+  flex: 1;
+  height: 12px;
+  background: var(--ink-line);
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 420ms var(--spring);
+}
+.playbody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.ask {
+  flex: none;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px var(--side) 0;
+  font-weight: 720;
+  font-stretch: 104%;
+  font-size: clamp(25px, 7vw, 32px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ask.tell {
+  font-weight: 640;
+  font-size: clamp(22px, 6.1vw, 28px);
+  line-height: 1.16;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.ask span {
+  display: block;
+  margin-top: 8px;
+  font-size: 17px;
+  font-weight: 460;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 16px;
+}
+.stage:has(.cast.dark) {
+  margin-top: 16px;
+  background: #14162e;
+}
+.stage.full {
+  padding: 16px var(--side) calc(env(safe-area-inset-bottom) + 20px);
+}
+.paper {
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+  padding: 0 var(--side);
+}
+.hands {
+  flex: none;
+  background: var(--ink);
+  padding: 16px var(--side) calc(env(safe-area-inset-bottom) + 20px);
+}
+.hands > * {
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.hands .btn,
+.drawer .btn {
+  background: var(--ground);
+  color: var(--ink);
+}
+.hands .btn.line,
+.drawer .btn.line {
+  background: transparent;
+  color: var(--ground);
+}
+.hands .btn.wide {
+  display: flex;
+}
+.hands .listen {
+  display: flex;
+  width: 100%;
+}
+.hands .row .listen {
+  flex: 1;
+}
+.hint {
+  color: var(--ground);
+  text-align: center;
+  min-height: 24px;
+}
+.picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.hands .listen + .picks {
+  margin-top: 20px;
+}
+.picks.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.picks.four {
+  grid-template-columns: 1fr 1fr;
+}
+.picks.tall {
+  grid-template-columns: 1fr;
+}
+.pick {
+  min-height: 72px;
+  padding: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 720;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 0 0 color-mix(in srgb, var(--ground) 62%, var(--ink));
+  transform: translateY(-6px);
+  transition: transform 90ms, box-shadow 90ms, opacity 160ms;
+}
+.picks.three .pick {
+  font-size: 16px;
+}
+.picks.tall .pick {
+  min-height: 62px;
+}
+.pick:active:not([disabled]) {
+  transform: none;
+  box-shadow: 0 0 0 0 transparent;
+}
+.pick[disabled] {
+  cursor: default;
+}
+.pick.rest {
+  opacity: 0.35;
+}
+.pick.right {
+  background: var(--n3);
+  color: #fff;
+  box-shadow: none;
+}
+.pick.wrong {
+  background: transparent;
+  color: var(--ground);
+  box-shadow: inset 0 0 0 2px var(--ground);
+}
+
+/* The answer slides up from the ground */
+.drawer {
+  flex: none;
+  background: var(--ink);
+  color: var(--ground);
+  padding: 18px var(--side) calc(env(safe-area-inset-bottom) + 20px);
+  outline: none;
+  animation: rise 340ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.drawer > * {
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.drawer.over {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+}
+.drawer.still {
+  animation: none;
+}
+.drawer .row,
+.drawer .btn.wide {
+  margin-top: 16px;
+}
+.drawer .btn.wide {
+  display: flex;
+}
+.drawer .btn.wide + .btn.wide {
+  margin-top: 10px;
+}
+.hands + .drawer {
+  padding-top: 4px;
+}
+.verdict {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-weight: 760;
+  font-stretch: 108%;
+  font-size: 26px;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.verdict em {
+  font-style: normal;
+  font-size: 16px;
+  font-weight: 640;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-align: right;
+}
+.why {
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.inline {
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes rise {
+  from { transform: translateY(60%); }
+}
+
+/* Rhythm: wide lasts longer */
+.rhythm {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: min(130px, 14dvh);
+}
+.rhythm.small {
+  height: 34px;
+}
+.rhythm .beatline {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 2px;
+  margin-left: -2px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.rhythm.small .beatline {
+  top: 0;
+  bottom: 0;
+}
+.rhythm .hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: currentColor;
+  transform-origin: 0 100%;
+  transition: transform 160ms var(--spring);
+}
+.rhythm .hit.on {
+  transform: scaleY(1.14);
+  background: var(--n0);
+}
+.count {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+.count span {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 92px;
+  background: var(--n4);
+  color: #fff;
+  font-weight: 760;
+  font-size: 30px;
+  transform-origin: 50% 100%;
+  transition: transform 140ms var(--spring);
+}
+.count .heavy {
+  height: 150px;
+  background: var(--n0);
+}
+.count .on {
+  transform: scale(0.94, 1.14);
+}
+
+/* The pad you tap */
+.pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  width: 100%;
+  max-width: 600px;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 18px;
+  background: color-mix(in srgb, var(--ink) 11%, var(--ground));
+  touch-action: none;
+  transition: background 200ms;
+}
+.pad:active {
+  background: color-mix(in srgb, var(--ink) 20%, var(--ground));
+}
+.pad.quiet {
+  background: #14162e;
+  color: #fff;
+}
+.pad.yours {
+  background: var(--n2);
+  color: #14162e;
+}
+.padword {
+  margin: auto;
+  font-weight: 760;
+  font-stretch: 110%;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+}
+.drummer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.drummer > .note {
+  width: 84px;
+}
+.drummer .you {
+  display: block;
+  width: 74px;
+}
+.beats {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+.beats i {
+  flex: 1;
+  height: 12px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.beats i.alone {
+  height: 6px;
+  align-self: flex-end;
+}
+.beats i.past {
+  opacity: 1;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 15px;
+}
+.meter div {
+  position: relative;
+  flex: 1;
+  height: 30px;
+}
+.meter em {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  margin-left: -13px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.meter i {
+  position: absolute;
+  top: 4px;
+  width: 5px;
+  height: 22px;
+  margin-left: -2px;
+  background: currentColor;
+}
+.meter i.last {
+  top: 0;
+  height: 30px;
+  background: var(--n0);
+}
+.track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 72px;
+  border-bottom: 3px solid currentColor;
+}
+.track .rhythm {
+  height: 48px;
+  position: absolute;
+  bottom: 0;
+}
+.track em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: currentColor;
+}
+.track > i {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 10px;
+  height: 20px;
+  background: var(--n4);
+}
+
+/* Chords in order, and notes to play back */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  align-items: end;
+  width: 100%;
+  max-width: 440px;
+  padding: 0 var(--side);
+}
+.slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 210px;
+}
+.slot .blank {
+  display: grid;
+  place-items: center;
+  height: 96px;
+  margin-bottom: 34px;
+  font-weight: 720;
+  font-size: 24px;
+  box-shadow: inset 0 0 0 3px var(--ink-line);
+  transition: transform 160ms var(--spring);
+  transform-origin: 50% 100%;
+}
+.slot.on .blank {
+  transform: scaleY(1.2);
+  background: var(--ink-line);
+}
+.slot small {
+  height: 22px;
+  margin-top: -8px;
+  font-size: 15px;
+  text-align: center;
+}
+.slot.wrong .tag {
+  text-decoration: line-through;
+}
+.pips {
+  display: flex;
+  gap: 8px;
+  margin: auto;
+}
+.pips i {
+  width: 26px;
+  height: 26px;
+  box-shadow: inset 0 0 0 3px var(--ink);
+  transition: transform 200ms var(--spring);
+}
+.pips .done {
+  background: var(--ink);
+  transform: scale(1.12);
+}
+.pips .right {
+  background: var(--n3);
+  box-shadow: none;
+}
+.pips .wrong {
+  box-shadow: inset 0 0 0 3px var(--n0);
+}
+
+/* Lights off, big eyes */
+.cast.big {
+  height: min(42dvh, 340px);
+  align-items: center;
+}
+.cast.big .spot {
+  max-width: 130px;
+  align-self: center;
+}
+.cast.big .face {
+  zoom: 2.1;
+  top: 20px;
+}
+.cast.dark .eyes i::before {
+  display: none;
+}
+
+/* The staff */
+.staff {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  min-height: 0;
+  max-height: 34dvh;
+  margin: auto;
+  padding: 0 14px;
+  overflow: visible;
+}
+.staff .dot {
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.staff .dot .head {
+  transition: transform 160ms var(--spring);
+}
+.staff .dot.on .head {
+  transform: scale(1.4);
+}
+.staff .dot.held .head {
+  transform: scale(1.35);
+}
+.staff .was {
+  animation: shrink 900ms cubic-bezier(0.6, 0, 0.2, 1) calc(1.1s + var(--i) * 90ms) both;
+}
+@keyframes shrink {
+  to { transform: scaleY(0); }
+}
+
+/* The course: a day from morning to night */
+.path {
+  padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom));
+}
+.unit {
+  padding: 30px 0 0;
+}
+.unit {
+  scroll-margin-top: 0;
+}
+.unit:first-child,
+.unit.now {
+  padding-top: calc(max(env(safe-area-inset-top), 14px) + 16px);
+}
+.unit .wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 var(--side) 24px;
+}
+.unit .say {
+  margin-top: 8px;
+}
+.climb {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  align-items: end;
+  margin-top: 6px;
+  list-style: none;
+}
+.rung {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  text-align: center;
+}
+.rung .shut {
+  display: block;
+  background: var(--ink-line);
+  opacity: 0.72;
+}
+.rung .what {
+  display: block;
+  height: 62px;
+  padding-top: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.16;
+  color: var(--ink-soft);
+}
+.rung.here .what,
+.rung.did .what {
+  color: var(--ink);
+}
+.rung:active .note {
+  transform: scale(1.06, 0.92);
+}
+.rung .go {
+  align-self: center;
+  margin-bottom: 12px;
+  padding: 9px 14px;
+  background: var(--ink);
+  color: var(--ground);
+  font-weight: 720;
+  animation: bob 1.5s ease-in-out infinite;
+}
+.rung .go::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  margin-left: -7px;
+  margin-top: 31px;
+  border: 7px solid transparent;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+}
+@keyframes bob {
+  50% { transform: translateY(-5px); }
+}
+.early {
+  margin-top: 4px;
+}
+.early .row {
+  margin-top: 10px;
+}
+.wake {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-bottom: 24px;
+  padding: 12px 16px 0;
+  background: var(--ink);
+  color: var(--ground);
+  text-align: left;
+}
+.wake .note {
+  width: 50px;
+  flex: none;
+}
+.wake strong,
+.beds strong {
+  display: block;
+  font-weight: 720;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+}
+.wake > span:last-child {
+  padding-bottom: 12px;
+}
+
+/* Practice and You */
+.beds {
+  width: 100%;
+  max-width: 640px;
+  margin: 6px auto 0;
+  padding: 0 var(--side);
+  list-style: none;
+}
+.beds li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  align-items: end;
+  min-height: 76px;
+  padding-top: 10px;
+  border-bottom: 3px solid var(--ink);
+}
+.beds li > span:last-child {
+  padding-bottom: 12px;
+}
+.beds .note .face {
+  top: 20px;
+}
+.tries {
+  display: flex;
+  gap: 4px;
+}
+.tries i {
+  width: 18px;
+  height: 18px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.tries i.yes {
+  background: currentColor;
+}
+.finish .tries i {
+  flex: 1;
+  height: 26px;
+  max-width: 40px;
+}
+.finish .tries i.yes {
+  background: var(--n3);
+  box-shadow: none;
+}
+.finish .title {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 22px var(--side) 0;
+  font-size: clamp(36px, 10.4vw, 54px);
+  line-height: 0.98;
+}
+.cans {
+  display: grid;
+  gap: 22px;
+  list-style: none;
+}
+.cans strong {
+  display: block;
+  font-weight: 680;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+.then {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 15px;
 }
 
 /* Privacy, help and credits */

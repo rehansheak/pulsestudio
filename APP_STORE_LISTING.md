@@ -4,7 +4,7 @@ Nothing here claims anything the app doesn't do.
 
 **Name:** PulseStudio
 
-**Subtitle (30 max):** Write a tune, learn theory
+**Subtitle (30 max):** Learn how music works by ear
 
 **Category:** Music. Secondary: Education.
 
@@ -18,31 +18,36 @@ Nothing here claims anything the app doesn't do.
 
 **Age rating:** answer "None" or "No" to every question. No violence, gambling, messaging, user posts, web browsing or ads.
 
-**Promotional text (170 max):** Draw a tune with one finger. Twelve labs show you what it could be: slower, sadder, upside down, with chords under it. You keep every version.
+**Promotional text (170 max):** Meet the seven notes. Learn to hear where a tune is going, build chords, keep a beat and read music, in twenty short lessons. No experience needed.
 
 ## Description
 
-Drag your finger across the screen and you've written a tune.
+You already know more music than you think. Someone sings a line, stops one note early, and you feel it hanging there. PulseStudio starts with that feeling and teaches you what it is.
 
-Now change it. PulseStudio has twelve labs, and each one changes a single thing about the tune you just made. Lower a few notes and hear the mood drop. Put chords underneath and find out which ones agree with it. Turn it upside down. Give it a second voice.
+The seven notes are characters, and each one acts out its job. Do is home. Ti is half a step away and can't stand it. Mi could rest all day. Once you know them, you can hear them in anything.
 
-It tells you what happened to your notes, not notes in general. "Minor lowers the 3rd, 6th and 7th. Your tune plays the 3rd twice, so those are the notes that changed."
+Twenty lessons take you from your first note to reading a line of music you've never heard:
 
-Then the picture goes away and you find out if you can hear it.
+- Home: hear where a tune is going before it gets there
+- Beat: keep time after the drums stop
+- Steps: hear how far a tune moves, and play it back
+- Chords: build them, and hear them leave and come home
+- Reading: turn dots on a staff into sound
 
-You keep every version. When all twelve are done, they play as one piece that nobody else has, and you can send it to anyone as a sound file.
+You do something on every screen. Guess who's singing with the lights off. Tap back a rhythm. Drag a note onto the staff. When you miss one, you hear your answer beside the right one and find out why.
 
-- Your tune is drawn as a skyline. Higher is higher. You don't need to read music.
-- A new rule to write by each day, like "use only three different notes."
-- Every sound is a recording of a real instrument, including a Steinway piano.
+Skills fall asleep if you leave them alone. Practice wakes them up right before you'd forget, in rounds of a few minutes.
+
+Then draw a tune of your own and use what you know. Twelve labs change its speed, mood, chords and shape, and you can send the result to anyone.
+
+- No music experience needed.
+- Every sound is a recording of a real instrument.
 - Works with no connection.
 - No account, no ads, no tracking.
 
-There are twelve labs because Mozart wrote twelve variations on one small French tune. It's on the icon.
-
 ## Keywords (100 max)
 
-ear training,compose,melody,chords,harmony,piano,songwriting,rhythm,intervals,scales,lesson,beginner
+ear training,music theory,solfege,chords,rhythm,sight reading,intervals,scales,piano,beginner
 
 ## What's new
 
@@ -50,6 +55,6 @@ First release.
 
 ## Notes for the reviewer
 
-There's nothing to sign in to. Drag a finger across the first screen to draw a tune, press "Keep this tune," then open Labs. "Use one you know" fills in a tune for you.
+There's nothing to sign in to. The first launch opens lesson one. Tap three notes, press "Let's go," and answer by tapping a note. The X at the top left leaves the lesson and shows the whole course. Drawing your own tune is under Tunes.
 
-The interface is drawn with web technology through Capacitor and everything runs inside the app with no connection. It uses haptics while drawing and tapping, local notifications for an optional daily reminder, UserDefaults to keep your tunes, and the share sheet to export sound.
+The interface is drawn with web technology through Capacitor and everything runs inside the app with no connection. It uses haptics while tapping, local notifications for an optional daily reminder, UserDefaults to keep progress and tunes, and the share sheet to export sound.

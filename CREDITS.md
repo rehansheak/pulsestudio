@@ -16,6 +16,11 @@ Piano and percussion files were converted to mono MP3 and faded for web playback
 
 - Archivo, by Omnibus-Type. SIL Open Font License.
 
-## The tune on the icon
+## The tune behind the labs
 
-- The opening of "Ah vous dirai-je, Maman", a French folk song. Public domain. Mozart's twelve variations on it (K. 265) are why there are twelve labs.
+"Ah vous dirai-je, Maman," an old French song. Mozart wrote twelve variations on it (K. 265), which is why there are twelve labs.
+
+## Treble clef
+
+From Bravura by Steinberg, SIL Open Font License 1.1.
+

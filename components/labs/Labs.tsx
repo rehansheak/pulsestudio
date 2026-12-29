@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Frame from "./Frame";
 import Glyph from "@/components/Glyph";
-import { useLabActivity } from "@/components/LabSessionContext";
 import Skyline from "@/components/Skyline";
 import { usePlayer } from "@/components/usePlayer";
 import { heardTime, loadClicks, playPianoNote, scheduleClick, stopAllAudio } from "@/lib/audio";
@@ -14,7 +13,6 @@ import {
 } from "@/lib/explain";
 import type { Lab, LabId } from "@/lib/labs";
 import { buzz } from "@/lib/native";
-import { recordLabQuizScore } from "@/lib/sessionProgress";
 import { tapProps } from "@/lib/tapProps";
 import { matchTaps } from "@/lib/timing";
 import {
@@ -34,11 +32,9 @@ const freq = (degree: number) => 440 * 2 ** ((midiOf(degree) - 69) / 12);
 /** Before and after, side by side. Hearing the difference is the lesson. */
 function useCompare(tune: Tune, a: Arrangement) {
   const player = usePlayer();
-  const active = useLabActivity();
   const playNew = useCallback((next: Arrangement = a) => {
-    active?.(1);
     void player.play(render(tune.theme, next), "new");
-  }, [a, active, player.play, tune.theme]);
+  }, [a, player.play, tune.theme]);
   const buttons = (
     <div className="row" style={{ marginTop: 10 }}>
       <button className="btn line" onClick={() => (player.playing === "old" ? player.stop() : void player.play(render(tune.theme), "old"))}>
@@ -83,7 +79,6 @@ function BeatLab({ lab, tune }: Props) {
   const [count, setCount] = useState(0);
   const a = useMemo(() => (touch ? { touch } : {}), [touch]);
   const player = useCompare(tune, a);
-  const active = useLabActivity();
   const taps = useRef<number[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const run = useRef(0);
@@ -124,7 +119,6 @@ function BeatLab({ lab, tune }: Props) {
   const tap = () => {
     if (phase === "idle") return void start();
     taps.current.push(heardTime());
-    active?.(1);
   };
 
   const good = !!touch && missed <= notes.length / 2;
@@ -493,7 +487,6 @@ function ByHeartLab({ lab, tune }: Props) {
   const kept = tune.kept.memory?.recalled;
   const [played, setPlayed] = useState<number[]>(kept ?? []);
   const [phase, setPhase] = useState<"idle" | "listen" | "play" | "done">(kept ? "done" : "idle");
-  const active = useLabActivity();
   const done = phase === "done";
   const a = useMemo(() => (done ? { recalled: played } : {}), [done, played]);
   const player = useCompare(tune, a);
@@ -516,13 +509,11 @@ function ByHeartLab({ lab, tune }: Props) {
   };
   const press = (d: number) => {
     void playPianoNote(freq(d), 0.6);
-    active?.(1);
     if (phase !== "play") return;
     const next = [...played, d];
     setPlayed(next);
     if (next.length < notes.length) return;
     setPhase("done");
-    recordLabQuizScore("memory", (100 * recallScore(tune.theme, next)) / notes.length);
     buzz(recallScore(tune.theme, next) === notes.length ? "right" : "tap");
   };
   const marked = done && player.playing !== "old" ? notes.flatMap((n, i) => (played[i] === n.degree ? [] : [i])) : [];

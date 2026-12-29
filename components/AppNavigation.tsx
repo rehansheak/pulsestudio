@@ -4,11 +4,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { stopAllAudio } from "@/lib/audio";
 import { buzz } from "@/lib/native";
 
-const TABS = [
-  { path: "/", label: "Today" },
-  { path: "/labs", label: "Labs" },
-  { path: "/book", label: "Book" },
-  { path: "/ear", label: "Ear" },
+const TABS: { path: string; label: string; also: string[] }[] = [
+  { path: "/", label: "Learn", also: [] },
+  { path: "/practice", label: "Practice", also: [] },
+  { path: "/tunes", label: "Tunes", also: ["/labs", "/book"] },
+  { path: "/you", label: "You", also: ["/privacy", "/support", "/credits"] },
 ];
 
 export default function AppNavigation() {
@@ -18,7 +18,7 @@ export default function AppNavigation() {
     <nav className="nav" aria-label="Main">
       <div>
         {TABS.map((t) => {
-          const here = pathname === t.path || (t.path !== "/" && pathname.startsWith(`${t.path}/`));
+          const here = pathname === t.path || t.also.some((p) => pathname === p || pathname.startsWith(`${p}/`));
           return (
             <button
               key={t.path}

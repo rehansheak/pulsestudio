@@ -43,13 +43,13 @@ export default function CreditsPage() {
             <p>{item.detail}</p>
           </section>
         ))}
-        <h2>The tune on the icon</h2>
+        <h2>Twelve labs</h2>
         <p>
-          It&rsquo;s the start of &ldquo;Ah vous dirai-je, Maman,&rdquo; an old French song. Mozart wrote twelve variations on it, and
-          that&rsquo;s why there are twelve labs.
+          Mozart wrote twelve variations on &ldquo;Ah vous dirai-je, Maman,&rdquo; an old French song. That&rsquo;s why there are
+          twelve labs, and it&rsquo;s the tune you get from &ldquo;Use one you know.&rdquo;
         </p>
         <h2>Lettering</h2>
-        <p>Archivo, by Omnibus-Type. SIL Open Font License.</p>
+        <p>Archivo, by Omnibus-Type. The treble clef is from Bravura, by Steinberg. Both use the SIL Open Font License.</p>
       </article>
     </main>
   );

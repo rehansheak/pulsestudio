@@ -1,22 +1,29 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { restoreKept } from "@/lib/keep";
-import { inksFor } from "@/lib/palette";
+import { nextLesson } from "@/lib/course";
+import { rereadLearner, useLearner } from "@/lib/learner";
+import { SKIES, inksFor } from "@/lib/palette";
 import { currentTune, rereadBook, useBook } from "@/lib/tunes";
 
-/** The whole app is printed in the colours of the tune you're working on. */
+const TUNE_SCREENS = /^\/(tunes|labs|book)/;
+
+/** Tune screens are printed in the colours of your tune. The rest follow the time of day in the course. */
 export default function Inks() {
-  const n = currentTune(useBook())?.inks ?? 0;
+  const tuneInks = currentTune(useBook())?.inks ?? 0;
+  const lessons = useLearner().lessons;
+  const onTunes = TUNE_SCREENS.test(usePathname());
+  const { ground, ink } = onTunes ? inksFor(tuneInks) : SKIES[nextLesson(lessons).unit]!;
   // On the iPhone, put back anything iOS cleared while the app was closed.
-  useEffect(() => void restoreKept().then(rereadBook), []);
+  useEffect(() => void restoreKept().then(() => { rereadBook(); rereadLearner(); }), []);
   useEffect(() => {
-    const { ground, ink } = inksFor(n);
     const root = document.documentElement.style;
     root.setProperty("--ground", ground);
     root.setProperty("--ink", ink);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ground);
-  }, [n]);
+  }, [ground, ink]);
   return null;
 }
 

@@ -11,3 +11,14 @@ export const INKS: { ground: string; ink: string }[] = [
   { ground: "#f2a7c3", ink: "#0f3a4a" },
 ];
 export const inksFor = (n: number) => INKS[((n % INKS.length) + INKS.length) % INKS.length]!;
+
+/** Each unit of the course is a time of day, morning to night. */
+export const SKIES: { ground: string; ink: string }[] = [
+  { ground: "#bfe4f2", ink: "#1d2455" },
+  { ground: "#d9ecb9", ink: "#17382b" },
+  { ground: "#ffd0b5", ink: "#4a1734" },
+  { ground: "#d9c9f4", ink: "#2c1650" },
+  { ground: "#27306f", ink: "#f3ecff" },
+];
+/** One colour for each note, the same order school boomwhackers and handbells use. */
+export const NOTE_INKS = ["#e2412e", "#f28a1b", "#ffcb2d", "#2f9a58", "#2a76d9", "#7d4fc9", "#ef6ba6"];

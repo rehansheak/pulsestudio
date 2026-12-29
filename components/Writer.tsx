@@ -10,7 +10,7 @@ import { buzz } from "@/lib/native";
 import { MOZART, STEPS, type Theme, emptyTheme, letter, midiOf, render, struckNotes } from "@/lib/tune";
 import { addTune } from "@/lib/tunes";
 
-/** Draw a tune with one finger. This is the first thing anyone sees. */
+/** Draw a tune with one finger. It opens the first time you go to Tunes. */
 export default function Writer({ rule, onKept, onCancel }: { rule?: Rule; onKept: () => void; onCancel?: () => void }) {
   const [theme, setTheme] = useState<Theme>(emptyTheme);
   const latest = useRef(theme);
@@ -34,7 +34,7 @@ export default function Writer({ rule, onKept, onCancel }: { rule?: Rule; onKept
 
   const met = rule?.check(theme);
   const status = blank
-    ? "High on the screen is a high note. Low is low."
+    ? "Drag your finger across. High up is a high note."
     : !enough
       ? "Keep going. Three notes at least."
       : rule
@@ -47,7 +47,7 @@ export default function Writer({ rule, onKept, onCancel }: { rule?: Rule; onKept
         {onCancel && (
           <button className="icon-btn" onClick={onCancel} aria-label="Back"><Glyph name="back" /></button>
         )}
-        <h1 className="title" style={{ marginTop: onCancel ? 0 : 26 }}>{rule ? rule.text : "Drag your finger across."}</h1>
+        <h1 className="title" style={{ marginTop: onCancel ? 0 : 26 }}>{rule ? rule.text : "Draw a tune."}</h1>
       </div>
       <Skyline
         theme={theme}

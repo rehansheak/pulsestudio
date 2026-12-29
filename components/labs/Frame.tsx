@@ -78,7 +78,7 @@ export default function Frame({
             ) : (
               <button className="btn wide" style={{ marginTop: 14 }} onClick={() => go("/book")}>Hear the whole piece</button>
             )}
-            <button className="btn wide line" style={{ marginTop: 10 }} onClick={() => go("/")}>Done for now</button>
+            <button className="btn wide line" style={{ marginTop: 10 }} onClick={() => go("/tunes")}>Done for now</button>
           </div>
         </div>
       </main>

@@ -3,28 +3,33 @@
   "outputDirectory": "out",
   "redirects": [
     {
+      "source": "/ear",
+      "destination": "/you",
+      "permanent": false
+    },
+    {
       "source": "/progress",
-      "destination": "/ear",
+      "destination": "/you",
       "permanent": false
     },
     {
       "source": "/assessment",
-      "destination": "/ear",
+      "destination": "/you",
       "permanent": false
     },
     {
       "source": "/weekly-check",
-      "destination": "/ear",
+      "destination": "/you",
       "permanent": false
     },
     {
       "source": "/dashboard",
-      "destination": "/ear",
+      "destination": "/you",
       "permanent": false
     },
     {
       "source": "/studio",
-      "destination": "/",
+      "destination": "/tunes",
       "permanent": false
     },
     {
@@ -34,7 +39,7 @@
     },
     {
       "source": "/lesson",
-      "destination": "/labs",
+      "destination": "/",
       "permanent": false
     },
     {

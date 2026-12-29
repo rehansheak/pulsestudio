@@ -1,7 +1,7 @@
 // Five listening questions for each lab, made from your own tune.
-// As in questions.ts, the answer is decided by the sound that is built.
+// The answer is decided by the sound that is built.
 import type { LabId } from "./labs.ts";
-import type { Clip } from "./questions.ts";
+import type { Clip } from "./sound.ts";
 import {
   type Arrangement, type Instrument, type Rendered, type Theme,
   MOZART, applyMelody, bestChords, intervalName, midiOf, onBeats, render, struckNotes, toClip, worstChords,

@@ -35,7 +35,7 @@ At [appstoreconnect.apple.com](https://appstoreconnect.apple.com), once the memb
 2. At [developer.apple.com/account](https://developer.apple.com/account) open **Identifiers**, press **+**, choose
    App IDs, then App. Bundle ID (explicit): `com.rehansheak.pulsestudio`. No capabilities needed.
 3. **Apps**, **+**, **New App.** iOS, name **PulseStudio**, English (U.S.), the bundle ID above, SKU `pulsestudio`.
-   If the name is taken, use "PulseStudio: Write a Tune".
+   If the name is taken, use "PulseStudio: Learn Music".
 4. **Users and Access**, **Integrations**, **App Store Connect API**, **Team Keys**, **+**. Access: **Admin**, because
    signing the app needs it. Download the key. Apple lets you download it once.
 
@@ -62,11 +62,11 @@ parent's team under Signing and Capabilities, then Product, Archive, Distribute 
 In App Store Connect open **TestFlight**, make an internal group, and add yourself. Then check the things a computer can't:
 
 - [ ] Sound plays with the ring switch on silent.
-- [ ] Drawing feels right under a finger, and the phone ticks as you cross notes.
-- [ ] In Beat, tapping along on the speaker lands close to the beat. If you're always about the same amount late, tell Claude the number.
+- [ ] Poking the notes feels instant, sliding along them works, and the phone ticks on each one.
+- [ ] In "When the drums stop," steady tapping is marked right and sloppy tapping isn't.
 - [ ] Share the sound opens the share sheet and the file plays.
 - [ ] Turn on the daily reminder for two minutes from now and see it arrive.
-- [ ] Write a tune, close the app completely, open it again. The tune is there.
+- [ ] Finish a lesson and draw a tune, close the app completely, open it again. Both are there.
 - [ ] It all works in airplane mode.
 
 ## 6. Submit (parent)
