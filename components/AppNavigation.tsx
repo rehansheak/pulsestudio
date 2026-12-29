@@ -1,56 +1,36 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { playClickSound, stopAllAudio } from "@/lib/audio";
+import { stopAllAudio } from "@/lib/audio";
+import { buzz } from "@/lib/native";
+
+const TABS = [
+  { path: "/", label: "Today" },
+  { path: "/labs", label: "Labs" },
+  { path: "/book", label: "Book" },
+  { path: "/ear", label: "Ear" },
+];
 
 export default function AppNavigation() {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const router = useRouter();
-
-  const navItems = [
-    { path: "/studio", label: "Studio" },
-    { path: "/labs", label: "Labs" },
-    { path: "/labs/creativity", label: "Create" },
-    { path: "/progress", label: "Stats" },
-    { path: "/credits", label: "Credits" },
-  ];
-
-  const handleNavigation = (path: string) => {
-    if (pathname !== path) {
-      stopAllAudio();
-      void playClickSound();
-      router.push(path);
-    }
-  };
-
-  if (pathname === "/") {
-    return null;
-  }
-
   return (
-    <nav
-      className="fixed bottom-0 left-0 right-0 z-50 safe-area-inset-bottom"
-      style={{
-        background: "rgba(232, 210, 168, 0.94)",
-        borderTop: "1px solid rgba(110, 74, 36, 0.28)",
-      }}
-    >
-      <div className="flex h-16 items-center justify-around px-2">
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.path ||
-            (item.path === "/labs" && pathname.startsWith("/labs/") && pathname !== "/labs/creativity");
+    <nav className="nav" aria-label="Main">
+      <div>
+        {TABS.map((t) => {
+          const here = pathname === t.path || (t.path !== "/" && pathname.startsWith(`${t.path}/`));
           return (
             <button
-              key={item.path}
-              onClick={() => handleNavigation(item.path)}
-              className="relative flex h-full flex-1 flex-col items-center justify-center text-[11px] uppercase tracking-[0.16em]"
-              style={{ color: isActive ? "var(--ink)" : "var(--text-muted)" }}
+              key={t.path}
+              aria-current={here ? "page" : undefined}
+              onClick={() => {
+                if (pathname === t.path) return window.scrollTo({ top: 0, behavior: "smooth" });
+                stopAllAudio();
+                buzz("tap");
+                router.push(t.path);
+              }}
             >
-              {item.label}
-              {isActive && (
-                <span className="absolute bottom-2 h-px w-8" style={{ background: "var(--brass)" }} />
-              )}
+              {t.label}
             </button>
           );
         })}

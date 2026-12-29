@@ -1,19 +1,51 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "out",
-  "headers": [
+  "redirects": [
     {
-      "source": "/downloads/(.*)",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/vnd.android.package-archive"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "attachment; filename=\"MusicLab.apk\""
-        }
-      ]
+      "source": "/progress",
+      "destination": "/ear",
+      "permanent": false
+    },
+    {
+      "source": "/assessment",
+      "destination": "/ear",
+      "permanent": false
+    },
+    {
+      "source": "/weekly-check",
+      "destination": "/ear",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/ear",
+      "permanent": false
+    },
+    {
+      "source": "/studio",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/download",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/lesson",
+      "destination": "/labs",
+      "permanent": false
+    },
+    {
+      "source": "/piano",
+      "destination": "/labs/pitch",
+      "permanent": false
+    },
+    {
+      "source": "/creativity",
+      "destination": "/labs/creativity",
+      "permanent": false
     }
   ]
 }

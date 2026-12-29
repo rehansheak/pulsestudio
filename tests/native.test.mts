@@ -21,3 +21,13 @@ test("the privacy file is part of the app and says nothing is collected", () => 
   assert.match(project, /PrivacyInfo\.xcprivacy in Resources \*\/,/);
   assert.match(read("ios/App/App/PrivacyInfo.xcprivacy"), /NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
 });
+
+test("everything worth keeping is copied somewhere iOS won't clear", () => {
+  const keep = read("lib/keep.ts");
+  for (const [file, key] of [["lib/tunes.ts", "pulsestudio-tunes"], ["lib/sessionProgress.ts", "music-lab-progress"], ["lib/native.ts", "pulsestudio-reminder"]]) {
+    assert.match(read(file!), new RegExp(`"${key}"`));
+    assert.match(keep, new RegExp(`"${key}"`));
+    assert.doesNotMatch(read(file!), /localStorage\./);
+  }
+  assert.match(read("ios/App/CapApp-SPM/Package.swift"), /CapacitorPreferences/);
+});

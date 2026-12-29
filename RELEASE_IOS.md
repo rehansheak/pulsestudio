@@ -1,62 +1,81 @@
 # Putting PulseStudio on the App Store
 
-Everything in the repository is ready. What's left needs a Mac and an adult's Apple account.
+You don't need to own a Mac. GitHub builds the app on one of its own and sends it to Apple.
+Apple does need an adult: you have to be the legal age of majority to join its developer program.
 
-## Who has to do what
-
-Apple only lets someone who is a legal adult join the Apple Developer Program, so a parent or guardian enrolls,
-pays and presses Submit. Rehan can do the building. Apple's own rule: you must be
-"the legal age of majority in your region", and a parent can enroll and share the account with a 13-to-17-year-old.
-
-The seller name shown on the App Store is the account holder's legal name.
-
-| Step | Who | Cost |
+| Part | Who | Time |
 |---|---|---|
-| Enroll at developer.apple.com/programs/enroll (two-factor on, own credit card) | Parent | $99 a year |
-| Install Xcode 26 or later from the Mac App Store | Either | free |
-| Build and upload | Either | free |
-| Fill in the listing and press Submit | Parent | free |
+| 1. Join Apple's developer program | Parent | 15 minutes, then a wait |
+| 2. Support email | You | 5 minutes |
+| 3. Create the app and connect GitHub | Parent, with you beside them | 25 minutes |
+| 4. Send the build | You | 1 click, about 15 minutes |
+| 5. Try it on a real phone | You | 20 minutes |
+| 6. Fill in the page and submit | Parent | 30 minutes |
 
-## Before the first build
+## 1. Join (parent)
 
-1. Open `lib/brand.ts` and put a real address in `SUPPORT_EMAIL`. Until it has one, the privacy and help
-   pages point to the GitHub issues page instead, which is public. Apple requires a working support contact.
-2. The bundle ID is `com.rehansheak.pulsestudio`. Change it in `capacitor.config.json` and in Xcode's
-   Signing and Capabilities if you want a different one, and keep the two the same.
+Go to [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll) and join as an individual.
+It costs $99 a year.
 
-## Build
+- The Apple Account needs two-factor authentication turned on.
+- Use their exact legal name and their own credit card. Anything else slows it down.
+- Their legal name shows on the App Store as the seller.
 
-```bash
-npm install
-npm run build:ios     # builds the web app and copies it into the iOS project
-npm run ios           # opens Xcode
-```
+Apple says to contact it if there's no confirmation within 24 hours. Some people wait days, so start here.
 
-In Xcode, select the App target, then Signing and Capabilities, and choose the parent's team. Then
-Product > Archive, and Distribute App > App Store Connect.
+## 2. Support email
 
-Apple requires every upload to be built with Xcode 26 or later against the iOS 26 SDK, and the app
-must target iOS 13 or later. This project targets iOS 15, so that is already satisfied.
+Apple requires a contact that works. Put an address you're happy to make public in `SUPPORT_EMAIL` in `lib/brand.ts`.
 
-## What is already done
+## 3. Create the app and connect GitHub (parent)
 
-- `PrivacyInfo.xcprivacy` is in the project and declares no data collection and the one required-reason
-  API the app uses (saving your progress on the device).
-- Sound plays when the ring switch is on silent. Without this the app is silent for anyone whose phone
-  is on vibrate, and WebKit mutes Web Audio in that case.
-- No fonts, images or sounds are fetched from another website, so the app works with no connection.
-- The app icon and launch screen are drawn from the app's own design.
-- A privacy page at `/privacy` and a help page at `/support`, which are also the two URLs Apple asks for.
-- Nothing in the app sells anything, so there is no in-app purchase to declare.
+At [appstoreconnect.apple.com](https://appstoreconnect.apple.com), once the membership is active:
 
-## The listing
+1. **Business:** accept any agreement that's waiting.
+2. At [developer.apple.com/account](https://developer.apple.com/account) open **Identifiers**, press **+**, choose
+   App IDs, then App. Bundle ID (explicit): `com.rehansheak.pulsestudio`. No capabilities needed.
+3. **Apps**, **+**, **New App.** iOS, name **PulseStudio**, English (U.S.), the bundle ID above, SKU `pulsestudio`.
+   If the name is taken, use "PulseStudio: Write a Tune".
+4. **Users and Access**, **Integrations**, **App Store Connect API**, **Team Keys**, **+**. Access: **Admin**, because
+   signing the app needs it. Download the key. Apple lets you download it once.
 
-Copy the text from `APP_STORE_LISTING.md`. Screenshots at the required size are in the
-`appstore` folder that came with the project files.
+Then in the GitHub repo: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**, four times.
+The parent should paste these in. Never put the key in a file in the repo or in a chat, because the repo is public.
 
-## The one risk worth knowing
+| Secret | Where it is |
+|---|---|
+| `ASC_KEY_ID` | Next to the key in App Store Connect |
+| `ASC_ISSUER_ID` | Above the list of keys |
+| `ASC_PRIVATE_KEY` | Everything in the downloaded `.p8` file, including the BEGIN and END lines |
+| `APPLE_TEAM_ID` | developer.apple.com/account, under Membership details |
 
-Guideline 4.2 rejects apps that are "a repackaged website". This app answers that with things a
-website can't do: it works with no connection, the phone taps your hand on the beat, and it can remind
-you to practise. If it is rejected anyway, reply in App Store Connect naming those three, and say that
-the web version exists as a demo rather than as the product.
+## 4. Send the build
+
+On GitHub: **Actions**, **iPhone**, **Run workflow**. Each run gets a higher build number by itself.
+Apple then takes a few minutes to process it.
+
+With a Mac instead: install Xcode 26 or later, run `npm install`, `npm run build:ios` and `npm run ios`, pick the
+parent's team under Signing and Capabilities, then Product, Archive, Distribute App.
+
+## 5. Try it on a real phone
+
+In App Store Connect open **TestFlight**, make an internal group, and add yourself. Then check the things a computer can't:
+
+- [ ] Sound plays with the ring switch on silent.
+- [ ] Drawing feels right under a finger, and the phone ticks as you cross notes.
+- [ ] In Beat, tapping along on the speaker lands close to the beat. If you're always about the same amount late, tell Claude the number.
+- [ ] Share the sound opens the share sheet and the file plays.
+- [ ] Turn on the daily reminder for two minutes from now and see it arrive.
+- [ ] Write a tune, close the app completely, open it again. The tune is there.
+- [ ] It all works in airplane mode.
+
+## 6. Submit (parent)
+
+Copy the text from [APP_STORE_LISTING.md](./APP_STORE_LISTING.md), add the screenshots, pick the build, press
+**Add for Review**, then **Submit**.
+
+## If Apple says no
+
+The likeliest reason is Guideline 4.2, for apps that are "a repackaged website". Reply in App Store Connect that
+the app works with no connection, uses haptics while you draw and tap, saves to the phone, schedules a local
+reminder, and exports sound through the share sheet. Say the website is a demo.

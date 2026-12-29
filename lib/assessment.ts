@@ -42,12 +42,12 @@ export interface WeeklyCheckRecord {
 }
 
 export const DOMAIN_LABELS: Record<SkillDomain, string> = {
-  rhythm: "Rhythm & Timing",
-  pitch: "Pitch & Ear Training",
-  sound: "Sound Design",
-  structure: "Patterns & Structure",
-  harmony: "Harmony & Chords",
-  creativity: "Musical Memory",
+  rhythm: "Rhythm",
+  pitch: "Pitch",
+  sound: "Sound",
+  structure: "Patterns",
+  harmony: "Harmony",
+  creativity: "Memory",
 };
 
 export const DOMAIN_TO_LABS: Record<SkillDomain, LabId[]> = {
@@ -55,8 +55,8 @@ export const DOMAIN_TO_LABS: Record<SkillDomain, LabId[]> = {
   pitch: ["pitch", "intervals", "scales"],
   sound: ["sound-design", "dynamics"],
   structure: ["pattern"],
-  harmony: ["harmony"],
-  creativity: ["creativity", "memory"],
+  harmony: ["harmony", "creativity"],
+  creativity: ["memory"],
 };
 
 export const LAB_TO_DOMAIN: Record<LabId, SkillDomain> = {
@@ -70,7 +70,7 @@ export const LAB_TO_DOMAIN: Record<LabId, SkillDomain> = {
   dynamics: "sound",
   pattern: "structure",
   harmony: "harmony",
-  creativity: "creativity",
+  creativity: "harmony",
   memory: "creativity",
 };
 
@@ -177,12 +177,4 @@ export function getScoreDelta(
     delta[domain] = after[domain] - before[domain];
   }
   return delta;
-}
-
-export function getSkillLevelLabel(score: number): string {
-  if (score >= 85) return "Expert";
-  if (score >= 70) return "Advanced";
-  if (score >= 50) return "Intermediate";
-  if (score >= 30) return "Developing";
-  return "Beginner";
 }

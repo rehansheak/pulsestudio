@@ -1,5 +1,26 @@
 # Changelog
 
+## December 29, 2026
+
+**One tune, twelve labs**
+- You draw a tune first. Every lab now works on that tune, changes one thing, explains what happened to your own notes, and keeps the result.
+- Each lab ends with five listening questions made from your tune. By heart is a memory test already, so it has none.
+- The Book holds every tune. A finished one plays as a whole piece and can be shared as a sound file.
+- A rule to write by each day, and older tunes that come back later.
+
+**New look**
+- The paper, photographs and tape are gone. Your tune is drawn as a skyline in two colours, and white marks what you changed.
+- The bottom menu is solid and on every screen: Today, Labs, Book, Ear.
+- Levels, marks, seasons and "sound identity" are gone. They measured time spent, not hearing.
+
+**Your work is safe on a full phone**
+- iOS can clear a web view's storage when space runs low. Everything is now also saved where iOS leaves it alone, and put back when the app opens.
+- What the app has to carry went from 9.7 MB of sounds and pictures to 2.3 MB.
+
+**iPhone project**
+- New icon and launch screen. iPhone only and upright for the first version.
+- GitHub builds the app on a Mac after every push, and can send it to App Store Connect.
+
 ## December 21, 2026, second pass
 
 **The listening test was wrong, so it is new**

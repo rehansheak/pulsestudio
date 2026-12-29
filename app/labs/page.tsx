@@ -1,160 +1,61 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Skyline from "@/components/Skyline";
 import { LABS } from "@/lib/labs";
-import { playClickSound } from "@/lib/audio";
-import PhotoBackdrop from "@/components/PhotoBackdrop";
-import SiteFooter from "@/components/SiteFooter";
-import { LAB_PHOTOS, PHOTOS } from "@/lib/media";
-import {
-  getSessionData,
-  getRecommendedLabsFromSession,
-  needsPretest,
-  needsWeeklyCheck,
-} from "@/lib/sessionProgress";
-import { DOMAIN_LABELS, getWeakestDomains } from "@/lib/assessment";
-import type { LabId } from "@/lib/labs";
+import { currentTune, keptCount, useBook } from "@/lib/tunes";
 
 export default function LabsPage() {
   const router = useRouter();
-  const [progress, setProgress] = useState(getSessionData());
-  const [recommended, setRecommended] = useState<LabId[]>([]);
-
+  const tune = currentTune(useBook());
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   useEffect(() => {
-    const refresh = () => {
-      const data = getSessionData();
-      setProgress(data);
-      setRecommended(getRecommendedLabsFromSession(3));
-    };
-    refresh();
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, []);
-
-  const handleLabClick = (labId: string) => {
-    void playClickSound();
-    router.push(`/labs/${labId}`);
-  };
-
-  const weakDomains = progress.pretestComplete
-    ? getWeakestDomains(progress.skillScores, 2)
-    : [];
+    if (ready && !tune) router.replace("/");
+  }, [ready, tune, router]);
+  if (!ready || !tune) return <main className="sheet" />;
 
   return (
-    <div className="parchment-page relative min-h-screen">
-      <PhotoBackdrop src={PHOTOS.pianoHandsScore} dim={0.32} />
-
-      <div className="relative z-10 px-4 pb-28 pt-8 md:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.24em]" style={{ color: "var(--brass)" }}>
-                Twelve rooms
-              </p>
-              <h1 className="sheet-title mt-2 font-display text-5xl md:text-6xl">The labs</h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                Each room keeps one job: tap, listen, match, or make a small pattern. Photographs sit behind the work so the page feels like a studio, not a dashboard.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <button
-                onClick={() => router.push("/progress")}
-                className="border px-3 py-2"
-                style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
-              >
-                Lv.{progress.level} · {progress.streak} day streak
-              </button>
-              {needsPretest() && (
-                <button
-                  onClick={() => router.push("/assessment")}
-                  className="px-3 py-2"
-                  style={{ background: "var(--paper)", color: "var(--ink)" }}
-                >
-                  Listening pretest
-                </button>
-              )}
-              {!needsPretest() && (
-                <button
-                  onClick={() => router.push("/studio")}
-                  className="px-3 py-2"
-                  style={{ background: "var(--paper)", color: "var(--ink)" }}
-                >
-                  Studio session
-                </button>
-              )}
-              {needsWeeklyCheck() && !needsPretest() && (
-                <button
-                  onClick={() => router.push("/weekly-check")}
-                  className="border px-3 py-2"
-                  style={{ borderColor: "var(--border-warm)", color: "var(--brass)" }}
-                >
-                  Weekly check
-                </button>
-              )}
-            </div>
-          </div>
-
-          {recommended.length > 0 && (
-            <div className="mb-8">
-              <p className="mb-3 text-sm" style={{ color: "var(--text-muted)" }}>
-                Suggested next
-                {weakDomains.length > 0 && (
-                  <span> · weaker areas: {weakDomains.map((d) => DOMAIN_LABELS[d].split(" ")[0]).join(", ")}</span>
-                )}
-              </p>
-              <div className="grid gap-3 md:grid-cols-3">
-                {recommended.map((labId) => {
-                  const lab = LABS.find((l) => l.id === labId);
-                  if (!lab) return null;
-                  return (
-                    <button
-                      key={labId}
-                      onClick={() => handleLabClick(labId)}
-                      className="parchment-card overflow-hidden text-left"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={LAB_PHOTOS[labId]} alt="" className="h-28 w-full object-cover" />
-                      <div className="p-4">
-                        <div className="font-display text-xl">{lab.name}</div>
-                        <div className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>{lab.description}</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {LABS.map((lab, index) => (
-              <button
-                key={lab.id}
-                onClick={() => handleLabClick(lab.id)}
-                className={`parchment-card overflow-hidden text-left ${index === 0 ? "md:col-span-2 lg:col-span-1" : ""}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={LAB_PHOTOS[lab.id]}
-                  alt=""
-                  className="h-40 w-full object-cover object-center"
-                  style={{ filter: "saturate(0.9)" }}
-                />
-                <div className="p-5">
-                  <p className="text-[10px] uppercase tracking-[0.2em]" style={{ color: "var(--brass)" }}>
-                    {lab.category}
-                  </p>
-                  <h2 className="mt-1 font-display text-2xl">{lab.name}</h2>
-                  <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                    {lab.description}
-                  </p>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-        <SiteFooter compact />
+    <main className="sheet" style={{ paddingBottom: "calc(var(--nav) + env(safe-area-inset-bottom))" }}>
+      <div className="sky">
+        <h1 className="title" style={{ marginTop: 26 }}>Twelve ways to change one tune</h1>
+        <p className="say" style={{ marginTop: 12, marginBottom: 14 }}>
+          {keptCount(tune) ? "The dark ones are yours. Go back into any of them and change your mind." : "Each lab changes one thing about it. You keep the version you like, and it teaches you why it works."}
+        </p>
       </div>
-    </div>
+      <ol style={{ listStyle: "none" }}>
+        {LABS.map((lab) => {
+          const kept = tune.kept[lab.id];
+          const ear = tune.ear[lab.id];
+          return (
+            <li key={lab.id}>
+              <Link
+                href={`/labs/${lab.id}`}
+                style={{
+                  display: "block",
+                  borderTop: `2px solid var(${kept ? "--on-ink-line" : "--ink"})`,
+                  background: kept ? "var(--ink)" : undefined,
+                  color: kept ? "var(--ground)" : undefined,
+                }}
+              >
+                <span style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 116px", gap: 14, maxWidth: 640, margin: "0 auto", padding: "0 var(--side)", minHeight: 92 }}>
+                  <span style={{ padding: "14px 0 12px" }}>
+                    <span className="title small" style={{ display: "block", fontSize: "clamp(27px, 7.6vw, 36px)" }}>{lab.name}</span>
+                    <span className="small-text" style={{ display: "block", marginTop: 4 }}>
+                      {kept ? (ear === undefined ? `Kept. That's ${lab.term}.` : `Kept. Your ear got ${ear} of 5.`) : lab.ask}
+                    </span>
+                  </span>
+                  <span style={{ alignSelf: "end", ...(kept ? { "--ink": "var(--ground)" } as React.CSSProperties : { opacity: 0.32 }) }}>
+                    <Skyline theme={tune.theme} arrangement={kept} height={72} label="" />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </main>
   );
 }

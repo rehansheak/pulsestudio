@@ -1,7 +1,7 @@
 {
   "name": "PulseStudio",
   "short_name": "PulseStudio",
-  "description": "Explore sound, experiment with music, learn through play. Interactive music labs for rhythm, pitch, harmony & creativity.",
+  "description": "Draw a tune with your finger, then learn music theory by changing it.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,8 +9,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#c4a574",
-  "theme_color": "#c4a574",
+  "background_color": "#ff9f8c",
+  "theme_color": "#ff9f8c",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
@@ -35,8 +35,6 @@
   ],
   "categories": [
     "education",
-    "music",
-    "games"
-  ],
-  "screenshots": []
+    "music"
+  ]
 }

@@ -33,10 +33,8 @@ export function useLabSession(labId: LabId) {
       clearInterval(timer);
       tick();
       const durationMs = activeMs.current;
-      const activity = activityRef.current;
-      if (activity === 0) return;
-      const xpEarned = Math.min(30, Math.floor(activity / 2) + Math.floor(durationMs / 60000) * 5);
-      recordLabSession({ labId, startedAt, durationMs, activityCount: activity, xpEarned });
+      if (activityRef.current === 0) return;
+      recordLabSession(labId, durationMs);
     };
   }, [labId]);
 

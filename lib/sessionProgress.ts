@@ -1,327 +1,98 @@
-// Session-based progress tracking for PulseStudio
-// Persists to localStorage for cross-session continuity
-
+// What the app knows about your ear and your practice. It stays on this device.
 import type { LabId } from "./labs";
 import {
-  type SkillScores,
-  type WeeklyCheckRecord,
-  getDefaultSkillScores,
-  getISOWeekKey,
-  getRecommendedLabs,
-  LAB_TO_DOMAIN,
+  type SkillScores, type WeeklyCheckRecord,
+  LAB_TO_DOMAIN, getDefaultSkillScores, getRecommendedLabs,
 } from "./assessment";
-import type { MilestoneId } from "./season";
-import { SEASON_MILESTONES } from "./season";
-import type { SeasonMilestone } from "./season";
-import type { SoundArchetypeId } from "./soundIdentity";
-import { deriveSoundIdentity } from "./soundIdentity";
 import { currentStreak, daysBetween, localDay, nextStreak } from "./days";
-
-export interface LabSession {
-  labId: LabId;
-  startedAt: number;
-  durationMs: number;
-  activityCount: number;
-  xpEarned: number;
-}
+import { readKept, writeKept } from "./keep";
 
 export interface LabStats {
   labId: LabId;
   totalSessions: number;
   totalTimeMs: number;
-  totalActivity: number;
-  totalXP: number;
   lastVisit: number;
 }
 
 export interface UserSessionData {
-  totalXP: number;
-  level: number;
   streak: number;
   lastActiveDate: string;
-  labStats: Record<LabId, LabStats>;
-  weeklyGoal: number;
-  weeklyMinutes: number;
-  weekKey: string;
+  labStats: Partial<Record<LabId, LabStats>>;
   pretestComplete: boolean;
   skillScores: SkillScores;
   baselineScores: SkillScores | null;
   lastWeeklyCheckDate: string;
   weeklyCheckHistory: WeeklyCheckRecord[];
-  soundIdentity: SoundArchetypeId | null;
-  seasonXP: number;
-  seasonStartDate: string;
-  claimedMilestones: MilestoneId[];
-  lastStudioSessionDate: string;
-  studioSessionsCompleted: number;
 }
 
 const STORAGE_KEY = "music-lab-progress";
 
-function getDefaultData(): UserSessionData {
-  return {
-    totalXP: 0,
-    level: 1,
-    streak: 0,
-    lastActiveDate: "",
-    labStats: {} as Record<LabId, LabStats>,
-    weeklyGoal: 30,
-    weeklyMinutes: 0,
-    weekKey: getISOWeekKey(),
-    pretestComplete: false,
-    skillScores: getDefaultSkillScores(),
-    baselineScores: null,
-    lastWeeklyCheckDate: "",
-    weeklyCheckHistory: [],
-    soundIdentity: null,
-    seasonXP: 0,
-    seasonStartDate: "",
-    claimedMilestones: [],
-    lastStudioSessionDate: "",
-    studioSessionsCompleted: 0,
-  };
-}
+const fresh = (): UserSessionData => ({
+  streak: 0,
+  lastActiveDate: "",
+  labStats: {},
+  pretestComplete: false,
+  skillScores: getDefaultSkillScores(),
+  baselineScores: null,
+  lastWeeklyCheckDate: "",
+  weeklyCheckHistory: [],
+});
 
-function normalizeWeek(data: UserSessionData): UserSessionData {
-  const currentWeek = getISOWeekKey();
-  if (data.weekKey !== currentWeek) {
-    return { ...data, weekKey: currentWeek, weeklyMinutes: 0 };
-  }
-  return data;
-}
-
-function loadData(): UserSessionData {
-  if (typeof window === "undefined") return getDefaultData();
+function load(): UserSessionData {
+  if (typeof window === "undefined") return fresh();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultData();
-    const parsed = JSON.parse(raw) as Partial<UserSessionData>;
-    const merged: UserSessionData = {
-      ...getDefaultData(),
-      ...parsed,
-      skillScores: { ...getDefaultSkillScores(), ...parsed.skillScores },
-      weeklyCheckHistory: parsed.weeklyCheckHistory ?? [],
-      claimedMilestones: parsed.claimedMilestones ?? [],
-    };
-    if (merged.pretestComplete && !merged.soundIdentity) {
-      merged.soundIdentity = deriveSoundIdentity(merged.skillScores).id;
-    }
-    if (merged.pretestComplete && !merged.seasonStartDate) {
-      merged.seasonStartDate = merged.lastWeeklyCheckDate || localDay();
-    }
-    if (merged.pretestComplete && merged.claimedMilestones.length === 0) {
-      merged.claimedMilestones = ["spark"];
-    }
-    return normalizeWeek(merged);
+    const saved = JSON.parse(readKept(STORAGE_KEY) ?? "{}") as Partial<UserSessionData>;
+    return { ...fresh(), ...saved, skillScores: { ...getDefaultSkillScores(), ...saved.skillScores } };
   } catch {
-    return getDefaultData();
+    return fresh();
   }
 }
 
-function saveData(data: UserSessionData): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // ignore
-  }
-}
+const save = (data: UserSessionData) => writeKept(STORAGE_KEY, JSON.stringify(data));
 
-export function clearProgress(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Nothing was saved.
-  }
-}
+export const clearProgress = () => writeKept(STORAGE_KEY, null);
 
 export function getSessionData(): UserSessionData {
-  const data = loadData();
+  const data = load();
   return { ...data, streak: currentStreak(data.streak, data.lastActiveDate) };
 }
 
-function updateStreak(data: UserSessionData, today: string): UserSessionData {
-  return { ...data, streak: nextStreak(data.streak, data.lastActiveDate, today), lastActiveDate: today };
-}
-
-const levelFor = (xp: number) => Math.floor(xp / 100) + 1;
-
-export function recordLabSession(session: LabSession): void {
-  const data = normalizeWeek(loadData());
+export function recordLabSession(labId: LabId, durationMs: number): void {
+  const data = load();
   const today = localDay();
-  const updated = updateStreak(data, today);
-
-  const labStats = { ...updated.labStats };
-  const existing = labStats[session.labId] || {
-    labId: session.labId,
-    totalSessions: 0,
-    totalTimeMs: 0,
-    totalActivity: 0,
-    totalXP: 0,
-    lastVisit: 0,
-  };
-
-  labStats[session.labId] = {
-    ...existing,
-    totalSessions: existing.totalSessions + 1,
-    totalTimeMs: existing.totalTimeMs + session.durationMs,
-    totalActivity: existing.totalActivity + session.activityCount,
-    totalXP: existing.totalXP + session.xpEarned,
-    lastVisit: Date.now(),
-  };
-
-  const totalXP = updated.totalXP + session.xpEarned;
-  const level = levelFor(totalXP);
-  const weeklyMinutes = updated.weeklyMinutes + session.durationMs / 60000;
-  const seasonXP = updated.seasonXP + session.xpEarned;
-
-  saveData({
-    ...updated,
-    totalXP,
-    level,
-    labStats,
+  const old = data.labStats[labId];
+  save({
+    ...data,
+    streak: nextStreak(data.streak, data.lastActiveDate, today),
     lastActiveDate: today,
-    weeklyMinutes,
-    seasonXP,
+    labStats: {
+      ...data.labStats,
+      [labId]: { labId, totalSessions: (old?.totalSessions ?? 0) + 1, totalTimeMs: (old?.totalTimeMs ?? 0) + durationMs, lastVisit: Date.now() },
+    },
   });
 }
 
 export function savePretestResults(scores: SkillScores): void {
-  const data = normalizeWeek(loadData());
-  const identity = deriveSoundIdentity(scores);
-  const today = localDay();
-  saveData({
-    ...data,
-    pretestComplete: true,
-    skillScores: scores,
-    baselineScores: scores,
-    lastWeeklyCheckDate: today,
-    soundIdentity: identity.id,
-    seasonStartDate: data.seasonStartDate || today,
-    claimedMilestones: data.claimedMilestones.length ? data.claimedMilestones : ["spark"],
-  });
+  save({ ...load(), pretestComplete: true, skillScores: scores, baselineScores: scores, lastWeeklyCheckDate: localDay() });
 }
 
-export function saveWeeklyCheckResults(
-  scores: SkillScores,
-  record: WeeklyCheckRecord
-): void {
-  const data = normalizeWeek(loadData());
-  saveData({
-    ...data,
-    skillScores: scores,
-    lastWeeklyCheckDate: localDay(),
-    weeklyCheckHistory: [...data.weeklyCheckHistory.slice(-11), record],
-  });
+export function saveWeeklyCheckResults(scores: SkillScores, record: WeeklyCheckRecord): void {
+  const data = load();
+  save({ ...data, skillScores: scores, lastWeeklyCheckDate: localDay(), weeklyCheckHistory: [...data.weeklyCheckHistory.slice(-11), record] });
 }
 
-export function getLabStats(labId: LabId): LabStats | null {
-  return loadData().labStats[labId] || null;
-}
-
-export function getSuggestedLab(): LabId | null {
-  const data = loadData();
-  if (data.pretestComplete) {
-    const recommended = getRecommendedLabs(data.skillScores, 1);
-    if (recommended[0]) return recommended[0];
-  }
-  const labs: LabId[] = [
-    "rhythm", "pitch", "sound-design", "pattern", "harmony", "creativity",
-    "tempo", "intervals", "dynamics", "memory", "scales", "groove",
-  ];
-  let minTime = Infinity;
-  let suggested: LabId | null = null;
-
-  for (const labId of labs) {
-    const stats = data.labStats[labId];
-    const time = stats?.totalTimeMs ?? 0;
-    if (time < minTime) {
-      minTime = time;
-      suggested = labId;
-    }
-  }
-  return suggested;
-}
-
-export function getRecommendedLabsFromSession(count = 3): LabId[] {
-  const data = loadData();
-  if (data.pretestComplete) {
-    const recentLabIds = (Object.entries(data.labStats) as [LabId, LabStats][])
-      .sort((a, b) => (b[1].lastVisit ?? 0) - (a[1].lastVisit ?? 0))
-      .slice(0, 4)
-      .map(([id]) => id);
-    return getRecommendedLabs(data.skillScores, count, recentLabIds);
-  }
-  return [];
-}
-
-/** Update skill score for a domain based on lab quiz performance (0-100) */
+/** A lab's listening round nudges the score for its area. */
 export function recordLabQuizScore(labId: LabId, quizScore: number): void {
-  const data = normalizeWeek(loadData());
+  const data = load();
   const domain = LAB_TO_DOMAIN[labId];
-  if (!domain) return;
-
-  const clamped = Math.max(0, Math.min(100, quizScore));
-  const existing = data.skillScores[domain];
-  const updated = Math.round(existing * 0.7 + clamped * 0.3);
-
-  saveData({
-    ...data,
-    skillScores: { ...data.skillScores, [domain]: updated },
-  });
+  const score = Math.max(0, Math.min(100, quizScore));
+  save({ ...data, skillScores: { ...data.skillScores, [domain]: Math.round(data.skillScores[domain] * 0.7 + score * 0.3) } });
 }
 
-export function needsPretest(): boolean {
-  return !loadData().pretestComplete;
-}
+export const needsWeeklyCheck = (data: UserSessionData) =>
+  data.pretestComplete && (!data.lastWeeklyCheckDate || daysBetween(data.lastWeeklyCheckDate, localDay()) >= 7);
 
-export function needsWeeklyCheck(): boolean {
-  const data = loadData();
-  if (!data.pretestComplete) return false;
-  return !data.lastWeeklyCheckDate || daysBetween(data.lastWeeklyCheckDate, localDay()) >= 7;
-}
-
-export function getWeeklyProgress(): { minutes: number; goal: number; percent: number } {
-  const data = normalizeWeek(loadData());
-  const percent = Math.min(100, Math.round((data.weeklyMinutes / data.weeklyGoal) * 100));
-  return {
-    minutes: Math.round(data.weeklyMinutes * 10) / 10,
-    goal: data.weeklyGoal,
-    percent,
-  };
-}
-
-export function completeStudioSession(): void {
-  const data = normalizeWeek(loadData());
-  const today = localDay();
-  const updated = updateStreak(data, today);
-  saveData({
-    ...updated,
-    lastStudioSessionDate: today,
-    studioSessionsCompleted: updated.studioSessionsCompleted + 1,
-    seasonXP: updated.seasonXP + 25,
-    totalXP: updated.totalXP + 25,
-    level: levelFor(updated.totalXP + 25),
-    lastActiveDate: today,
-  });
-}
-
-export function claimMilestone(milestoneId: MilestoneId): void {
-  const data = loadData();
-  if (data.claimedMilestones.includes(milestoneId)) return;
-  saveData({
-    ...data,
-    claimedMilestones: [...data.claimedMilestones, milestoneId],
-  });
-}
-
-export function getPendingMilestone(): SeasonMilestone | null {
-  const data = loadData();
-  for (const m of SEASON_MILESTONES) {
-    if (m.id === "spark") continue;
-    if (data.seasonXP >= m.xpThreshold && !data.claimedMilestones.includes(m.id)) {
-      return m;
-    }
-  }
-  return null;
+export function labsForYourEar(data: UserSessionData, count = 2): LabId[] {
+  const recent = Object.values(data.labStats).sort((a, b) => b.lastVisit - a.lastVisit).slice(0, 4).map((s) => s.labId);
+  return getRecommendedLabs(data.skillScores, count, recent);
 }

@@ -1,23 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/im-fell-english/latin.css";
-import "@fontsource/im-fell-english/latin-italic.css";
-import "@fontsource/libre-baskerville/latin.css";
-import "@fontsource-variable/source-serif-4/opsz.css";
-import "@fontsource-variable/source-serif-4/opsz-italic.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { APP_NAME } from "@/lib/brand";
 import AppNavigation from "@/components/AppNavigation";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import AudioLifecycle from "@/components/AudioLifecycle";
-import PaperCrumbs from "@/components/PaperCrumbs";
+import Inks from "@/components/Inks";
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: "A practice room for rhythm, pitch, harmony, and listening. Real piano samples, credited photographs, and twelve short labs.",
+  description: "Draw a tune with your finger, then learn music theory by changing it. Twelve labs, twelve variations, all yours.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: APP_NAME,
   },
   formatDetection: {
@@ -33,7 +29,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#c4a574",
+  themeColor: "#ff9f8c",
 };
 
 export default function RootLayout({
@@ -46,14 +42,14 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content={APP_NAME} />
         <meta name="mobile-web-app-capable" content="yes" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body className="overscroll-none">
         <AudioLifecycle />
-        <PaperCrumbs />
+        <Inks />
         {children}
         <AppNavigation />
         <ServiceWorkerRegistration />

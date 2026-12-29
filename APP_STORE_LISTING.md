@@ -1,66 +1,55 @@
-# App Store listing text
+# App Store listing
 
-Fill these into App Store Connect. Nothing here claims anything the app doesn't do.
+Nothing here claims anything the app doesn't do.
 
 **Name:** PulseStudio
 
-**Subtitle (30 characters max):** A paper practice book for ears
+**Subtitle (30 max):** Write a tune, learn theory
 
-**Category:** Education. Secondary: Music.
-
-**Age rating:** 4+. The questionnaire answers are all "None": no violence, no profanity, no
-simulated gambling, no user-generated content, no messaging, no ads, no web browsing, no social media.
+**Category:** Music. Secondary: Education.
 
 **Price:** Free. No in-app purchases.
 
-**Privacy policy URL:** https://pulsestudio-pi.vercel.app/privacy
+**Privacy policy:** https://pulsestudio-pi.vercel.app/privacy
 
-**Support URL:** https://pulsestudio-pi.vercel.app/support
+**Support:** https://pulsestudio-pi.vercel.app/support
 
-**App Privacy answers:** "Data Not Collected". The app has no accounts, no analytics and no ads.
-Progress is saved on the device only.
+**App privacy:** Data Not Collected.
+
+**Age rating:** answer "None" or "No" to every question. No violence, gambling, messaging, user posts, web browsing or ads.
+
+**Promotional text (170 max):** Draw a tune with one finger. Twelve labs show you what it could be: slower, sadder, upside down, with chords under it. You keep every version.
 
 ## Description
 
-Twelve short rooms for the plain work of listening.
+Drag your finger across the screen and you've written a tune.
 
-PulseStudio is a practice book for your ears. Take a twelve-question listening test, and it points you
-at the rooms where your ear is thinnest: rhythm, pitch, harmony, intervals, tempo, dynamics, scales,
-groove, memory, pattern, sound design and creativity.
+Now change it. PulseStudio has twelve labs, and each one changes a single thing about the tune you just made. Lower a few notes and hear the mood drop. Put chords underneath and find out which ones agree with it. Turn it upside down. Give it a second voice.
 
-Every sound in it is a recording of a real instrument. The piano is a Steinway B recorded at the
-University of Iowa. The woodblock, clave and hi-hat come from the same collection, and the drum hits
-from public recordings. The pictures are real too: Mozart painted by Barbara Krafft in 1819, a Maelzel
-metronome from about 1821, and a Cristofori piano from 1720, all photographed by museums. Everything is
-credited inside the app.
+It tells you what happened to your notes, not notes in general. "Minor lowers the 3rd, 6th and 7th. Your tune plays the 3rd twice, so those are the notes that changed."
 
-In the rhythm rooms your taps are read the moment your finger touches the glass and compared against
-the audio clock, not against a timer, so being 40 milliseconds early actually shows up as 40
-milliseconds early. Bluetooth headphones add a delay nobody can measure from inside an app, so use the
-speaker or wired headphones when timing matters.
+Then the picture goes away and you find out if you can hear it.
 
-- Works with no connection. Every sound and picture is inside the app.
-- The phone taps your hand on each beat, so you can feel a tempo as well as hear it.
-- One daily reminder, at a time you pick, and off until you turn it on.
-- No account, no ads, no tracking, and nothing is collected about you.
+You keep every version. When all twelve are done, they play as one piece that nobody else has, and you can send it to anyone as a sound file.
 
-It cannot hear you. It has no microphone and no MIDI, so it tests your ear and your timing rather than
-your playing.
+- Your tune is drawn as a skyline. Higher is higher. You don't need to read music.
+- A new rule to write by each day, like "use only three different notes."
+- Every sound is a recording of a real instrument, including a Steinway piano.
+- Works with no connection.
+- No account, no ads, no tracking.
 
-## Keywords (100 characters max)
+There are twelve labs because Mozart wrote twelve variations on one small French tune. It's on the icon.
 
-ear training,rhythm,tempo,intervals,music theory,practice,pitch,metronome,harmony,listening
+## Keywords (100 max)
 
-## What's new in this version
+ear training,compose,melody,chords,harmony,piano,songwriting,rhythm,intervals,scales,lesson,beginner
+
+## What's new
 
 First release.
 
-## Review notes
+## Notes for the reviewer
 
-No account is needed, so there is nothing for the reviewer to sign in to. Every feature is open from
-the first launch. The listening pretest is the intended starting point; it is twelve questions and
-takes about three minutes.
+There's nothing to sign in to. Drag a finger across the first screen to draw a tune, press "Keep this tune," then open Labs. "Use one you know" fills in a tune for you.
 
-The app is built with Capacitor, so the interface is drawn with web technology, but everything runs
-inside the app with no network connection. Beyond that it uses the phone itself: haptics for the beat
-and a local notification for the daily reminder.
+The interface is drawn with web technology through Capacitor and everything runs inside the app with no connection. It uses haptics while drawing and tapping, local notifications for an optional daily reminder, UserDefaults to keep your tunes, and the share sheet to export sound.

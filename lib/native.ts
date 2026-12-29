@@ -5,29 +5,13 @@ import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { APP_NAME } from "./brand";
+import { readKept as read, writeKept as write } from "./keep";
 
 export const isNative = () => Capacitor.isNativePlatform();
 
 const FEEL_KEY = "pulsestudio-feel-beat";
 const REMIND_KEY = "pulsestudio-reminder";
 const REMINDER_ID = 1;
-
-function read(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string | null) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    // Storage can be full or blocked. The setting then lasts until the app closes.
-  }
-}
 
 let feel: boolean | null = null;
 
@@ -79,7 +63,7 @@ export async function setReminder(time: string | null): Promise<boolean> {
   await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
   await LocalNotifications.schedule({
     notifications: [
-      { id: REMINDER_ID, title: APP_NAME, body: "Ten minutes at the practice book?", schedule: { on, repeats: true } },
+      { id: REMINDER_ID, title: APP_NAME, body: "Two bars. What does today sound like?", schedule: { on, repeats: true } },
     ],
   });
   write(REMIND_KEY, time);

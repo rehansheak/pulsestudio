@@ -567,3 +567,31 @@ export async function playDynamicNote(
   lastPlay = `dynamic:${sample.name}`;
   window.setTimeout(measurePeak, 80);
 }
+
+/** Play the same events into a file instead of the speaker. Used to share a finished piece. */
+export async function renderToBuffer(events: { at: number; sound: ClipSound }[], seconds: number): Promise<AudioBuffer> {
+  const ctx = await unlockAudio();
+  const ready = await Promise.all(events.map((e) => bufferFor(ctx, e.sound)));
+  const rate = 44100;
+  const offline = new OfflineAudioContext(1, Math.ceil(seconds * rate), rate);
+  events.forEach((e, i) => {
+    const r = ready[i];
+    if (!r) return;
+    const source = offline.createBufferSource();
+    const gain = offline.createGain();
+    source.buffer = r.buffer;
+    source.playbackRate.value = r.rate;
+    source.connect(gain);
+    gain.connect(offline.destination);
+    // The same envelope as playBuffer().
+    const natural = r.buffer.duration / r.rate;
+    const length = Math.min(e.sound.dur ?? natural, natural);
+    gain.gain.setValueAtTime(0.0001, e.at);
+    gain.gain.exponentialRampToValueAtTime(r.gain, e.at + 0.008);
+    gain.gain.setValueAtTime(r.gain, Math.max(e.at + 0.03, e.at + length - 0.06));
+    gain.gain.exponentialRampToValueAtTime(0.0001, e.at + length);
+    source.start(e.at);
+    source.stop(e.at + length + 0.02);
+  });
+  return offline.startRendering();
+}

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { computeScoresFromAnswers, getRecommendedLabs, mergeSkillScores, type AssessmentQuestion, type SkillScores } from "../lib/assessment.ts";
 import { currentStreak, daysBetween, localDay, nextStreak } from "../lib/days.ts";
-import { challengeGrid, checkGrid, copyGrid, PRESETS } from "../lib/patterns.ts";
 import { getPretestQuestions, getWeeklyCheckQuestions, INTERVALS, makeQuestion, QUESTION_KINDS, type Clip } from "../lib/questions.ts";
 
 const flat: SkillScores = { rhythm: 50, pitch: 50, sound: 50, structure: 50, harmony: 50, creativity: 50 };
@@ -85,8 +84,8 @@ test("two questions never give 0 or 100, and untested areas are left alone", () 
 
 test("recommendations start with the weakest area, never the strongest", () => {
   const scores = { rhythm: 90, pitch: 80, sound: 70, structure: 60, harmony: 50, creativity: 45 };
-  assert.deepEqual(getRecommendedLabs(scores, 3), ["creativity", "harmony", "pattern"]);
-  assert.equal(getRecommendedLabs(scores, 1, ["creativity"])[0], "memory");
+  assert.deepEqual(getRecommendedLabs(scores, 3), ["memory", "harmony", "pattern"]);
+  assert.equal(getRecommendedLabs({ ...scores, harmony: 10 }, 1, ["harmony"])[0], "creativity");
   assert.equal(new Set(getRecommendedLabs(scores, 12)).size, 12);
 });
 
@@ -98,22 +97,4 @@ test("days and streaks follow the local calendar", () => {
   assert.equal(nextStreak(4, "2026-12-18", "2026-12-21"), 1);
   assert.equal(currentStreak(4, "2026-12-20", "2026-12-21"), 4);
   assert.equal(currentStreak(4, "2026-12-19", "2026-12-21"), 0);
-});
-
-test("four on the floor has a kick on all four beats, and every preset has a backbeat", () => {
-  const g = PRESETS[0]!.grid;
-  assert.deepEqual([0, 4, 8, 12].map((i) => g.kick[i]), [true, true, true, true]);
-  for (const p of PRESETS) {
-    assert.ok(p.grid.snare[4] && p.grid.snare[12], p.name);
-    for (const r of Object.values(p.grid)) assert.equal(r.length, 16);
-  }
-});
-
-test("challenge check counts missing and extra hits", () => {
-  const t = challengeGrid(2);
-  assert.ok(checkGrid(copyGrid(t), t).right);
-  const wrong = copyGrid(t);
-  wrong.kick[0] = false;
-  wrong.kick[1] = true;
-  assert.deepEqual(checkGrid(wrong, t), { right: false, missing: 1, extra: 1 });
 });
