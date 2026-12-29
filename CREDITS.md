@@ -20,7 +20,7 @@ Piano and percussion files were converted to mono MP3 and faded for web playback
 
 "Ah vous dirai-je, Maman," an old French song. Mozart wrote twelve variations on it (K. 265), which is why there are twelve labs.
 
-## Treble clef
+## Clefs, sharp and flat
 
 From Bravura by Steinberg, SIL Open Font License 1.1.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Note, { type Mood } from "./Note";
 import type { Singing } from "./useScore";
 import { buzz } from "@/lib/native";
@@ -9,8 +9,8 @@ import { type ModeId, letter, midiOf } from "@/lib/tune";
 
 export interface CastProps {
   notes: number[];
-  /** Pixels for the tallest note. */
-  height?: number;
+  /** Exact pitches, when they aren't all in the scale. */
+  midis?: number[];
   singing?: Singing | null;
   mood?: (d: number) => Mood;
   star?: number[];
@@ -25,13 +25,24 @@ export interface CastProps {
   burst?: number | null;
 }
 
-/** The notes standing in a row. A taller note is a higher note, by exact half steps. */
-export default function Cast({ notes, height = 250, singing, mood, star, stuck, dark, mode = "major", letters, onTap, slide, burst }: CastProps) {
+/** The notes standing in a row, filling whatever room there is. A taller note is a higher note, by exact half steps. */
+export default function Cast({ notes, midis: exact, singing, mood, star, stuck, dark, mode = "major", letters, onTap, slide, burst }: CastProps) {
   const row = useRef<HTMLDivElement>(null);
-  const midis = notes.map((d) => midiOf(d, mode));
+  const [room, setRoom] = useState(320);
+  useEffect(() => {
+    const el = row.current!;
+    const fit = () => setRoom(el.clientHeight);
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const midis = exact ?? notes.map((d) => midiOf(d, mode));
   const [low, high] = [Math.min(...midis), Math.max(...midis)];
-  const base = Math.max(84, height * 0.32);
-  const step = Math.min(34, (height - base) / Math.max(1, high - low));
+  // Leave space under for the names and above for jumping.
+  const height = Math.max(110, Math.min(560, room - 34 - 26));
+  const base = Math.max(78, height * 0.36);
+  const step = Math.min(46, (height - base) / Math.max(1, high - low));
   const at = singing ? notes.indexOf(singing.d[0]!) : -1;
 
   const slid = useRef<number | null>(null);
@@ -46,7 +57,7 @@ export default function Cast({ notes, height = 250, singing, mood, star, stuck, 
   }, []);
 
   return (
-    <div ref={row} className={`cast${dark ? " dark" : ""}`} style={{ height: height + 74, touchAction: slide ? "none" : undefined }}>
+    <div ref={row} className={`cast${dark ? " dark" : ""}`} style={{ touchAction: slide ? "none" : undefined }}>
       {notes.map((d, i) => {
         const sings = !dark && !!singing?.d.includes(d);
         const inner = (
@@ -57,7 +68,7 @@ export default function Cast({ notes, height = 250, singing, mood, star, stuck, 
               look={at < 0 || at === i || dark ? 0 : Math.sign(at - i)}
             />
             <span className={`tag${star && !star.includes(d) ? " faint" : ""}`}>
-              {letters ? letter(d) : nameOfNote(d)}
+              {exact && midis[i]! < midiOf(d) ? "low " : ""}{letters ? letter(d) : nameOfNote(d)}
             </span>
             {burst === d && <Bits />}
           </>

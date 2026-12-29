@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import Glyph from "./Glyph";
 import Skyline, { blockHeight, drawStep } from "./Skyline";
 import { usePlayer } from "./usePlayer";
 import { playPianoNote } from "@/lib/audio";
 import type { Rule } from "@/lib/daily";
 import { buzz } from "@/lib/native";
+import { NOTE_INKS } from "@/lib/palette";
 import { MOZART, STEPS, type Theme, emptyTheme, letter, midiOf, render, struckNotes } from "@/lib/tune";
 import { addTune } from "@/lib/tunes";
 
@@ -51,7 +52,7 @@ export default function Writer({ rule, onKept, onCancel }: { rule?: Rule; onKept
       </div>
       <Skyline
         theme={theme}
-        height="clamp(240px, 40dvh, 420px)"
+        height="clamp(260px, calc(100dvh - 318px), 680px)"
         now={player.now}
         onDrawStart={player.stop}
         onDraw={draw}
@@ -60,7 +61,7 @@ export default function Writer({ rule, onKept, onCancel }: { rule?: Rule; onKept
       >
         {/* A ghost hand draws Mozart's tune until you start your own. */}
         {blank && MOZART.notes.map((d, i) => (
-          <span key={i} aria-hidden className="ghost" style={{ left: `${(i / STEPS) * 100}%`, height: `${blockHeight(midiOf(d!)) * 100}%`, animationDelay: `${i * 110}ms` }} />
+          <span key={i} aria-hidden className="ghost" style={{ left: `${(i / STEPS) * 100}%`, height: `${blockHeight(midiOf(d!)) * 100}%`, animationDelay: `${i * 110}ms`, "--c": NOTE_INKS[d! % 7] } as CSSProperties} />
         ))}
       </Skyline>
       <div className="land">

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         </p>
         <h2>What stays on your device</h2>
         <p>
-          Your progress, answers, tunes and settings are saved on your own phone or in your own browser so the app
+          Your progress, answers, song, tunes and settings are saved on your own phone or in your own browser so the app
           can pick up where you left off. They aren&rsquo;t sent to us or to anyone else.
         </p>
         <p>

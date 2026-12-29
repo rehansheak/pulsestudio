@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Cast from "./Cast";
+import Sun from "./Sun";
 import QuestionView, { type Result, Stage, comparisonFor } from "./Question";
 import { type Singing, useScore } from "./useScore";
 import Glyph from "@/components/Glyph";
@@ -38,7 +39,7 @@ function levelFor(step: Extract<Step, { do: "ask" }>): number {
 
 const shape = (q: Question) => JSON.stringify([q.prompt, q.score.clip.events.map((e) => [e.at, "freq" in e.sound ? Math.round(e.sound.freq) : 0]), "answers" in q ? q.answers : "answer" in q ? q.answer : 0, "note" in q ? q.note : 0, "line" in q ? q.line : 0]);
 
-function MeetStep({ step, height, onNext }: { step: Extract<Step, { do: "meet" }>; height: number; onNext: () => void }) {
+function MeetStep({ step, onNext }: { step: Extract<Step, { do: "meet" }>; onNext: () => void }) {
   const [met, setMet] = useState<number[]>([]);
   const [now, setNow] = useState<Singing | null>(null);
   return (
@@ -46,7 +47,7 @@ function MeetStep({ step, height, onNext }: { step: Extract<Step, { do: "meet" }
       <h1 className="ask">{step.text}</h1>
       <div className="stage">
         <Cast
-          notes={step.notes} height={height} singing={now} slide
+          notes={step.notes} singing={now} slide
           onTap={(d) => {
             void playPianoNote(hz(d), 0.6);
             setNow({ d: [d], k: Date.now() });
@@ -61,7 +62,7 @@ function MeetStep({ step, height, onNext }: { step: Extract<Step, { do: "meet" }
   );
 }
 
-function TellStep({ step, height, onNext }: { step: Extract<Step, { do: "tell" }>; height: number; onNext: () => void }) {
+function TellStep({ step, onNext }: { step: Extract<Step, { do: "tell" }>; onNext: () => void }) {
   const player = useScore();
   const [poked, setPoked] = useState<Singing | null>(null);
   const { play } = player;
@@ -76,7 +77,7 @@ function TellStep({ step, height, onNext }: { step: Extract<Step, { do: "tell" }
       <h1 className="ask tell">{step.text}</h1>
       <div className="stage">
         <Stage
-          show={step.show} singing={player.singing ?? poked} height={height}
+          show={step.show} singing={player.singing ?? poked} player={player}
           onTap={(d) => {
             player.stop();
             void playPianoNote(hz(d, 0, step.show.as === "notes" && step.show.mode ? "minor" : "major"), 0.6);
@@ -94,10 +95,10 @@ function TellStep({ step, height, onNext }: { step: Extract<Step, { do: "tell" }
   );
 }
 
-function AskStep({ step, height, avoid, onAnswer, onNext }: { step: Queued & { do: "ask" }; height: number; avoid: Set<string>; onAnswer: (right: boolean) => void; onNext: () => void }) {
+function AskStep({ step, exam, avoid, onAnswer, onNext }: { step: Queued & { do: "ask" }; exam?: boolean; avoid: Set<string>; onAnswer: (right: boolean) => void; onNext: () => void }) {
   const player = useScore();
   const [q] = useState(() => {
-    const level = levelFor(step);
+    const level = exam ? (step.level ?? 2) : levelFor(step);
     let made = makeQuestion(step.skill, level);
     for (let i = 0; i < 12 && avoid.has(shape(made)); i++) made = makeQuestion(step.skill, level);
     avoid.add(shape(made));
@@ -107,7 +108,7 @@ function AskStep({ step, height, avoid, onAnswer, onNext }: { step: Queued & { d
   const [word] = useState(() => Math.floor(Math.random() * 12));
   const drawer = useRef<HTMLDivElement>(null);
   const { play } = player;
-  const compare = useMemo(() => (result ? (result.right && !["beat", "echo"].includes(q.kind) && !(q.kind === "place" || (q.kind === "tap" && q.staff !== undefined)) ? q.score : comparisonFor(q, result.given)) : null), [q, result]);
+  const compare = useMemo(() => (result ? (result.right && !["beat", "echo"].includes(q.kind) && q.score.clip.events.length > 0 && q.kind !== "place" ? q.score : comparisonFor(q, result.given)) : null), [q, result]);
 
   const answer = (given: number[], said?: { right: boolean; say: string }) => {
     if (result) return;
@@ -131,8 +132,8 @@ function AskStep({ step, height, avoid, onAnswer, onNext }: { step: Queued & { d
   const label = result && player.playing ? compare?.parts?.[player.part]?.label : undefined;
   return (
     <>
-      <h1 className="ask">{q.prompt}{step.first && !result && <span>{step.first}</span>}{step.again && !result && <span>You missed one like this. Have another go.</span>}</h1>
-      <QuestionView q={q} player={player} result={result} height={result ? Math.min(height, Math.max(170, height * 0.68)) : height} onAnswer={answer} />
+      <h1 className="ask">{q.prompt}{step.first && !result && <span className="nudge">{step.first}</span>}{step.again && !result && <span className="nudge">You missed one like this. Have another go.</span>}</h1>
+      <QuestionView q={q} player={player} result={result} onAnswer={answer} />
       {result && (
         <div className="drawer" ref={drawer} tabIndex={-1} role="status">
           <p className="verdict">{(result.right ? YES : NO)[word % (result.right ? YES.length : NO.length)]}{label && <em>{label}</em>}</p>
@@ -149,22 +150,14 @@ function AskStep({ step, height, avoid, onAnswer, onNext }: { step: Queued & { d
   );
 }
 
-/** A run of steps, one thing on the screen at a time. */
-export default function Player({ steps, sky, onDone, onQuit }: { steps: Step[]; sky: number; onDone: (tally: Tally[]) => void; onQuit: () => void }) {
+/** A run of steps, one thing on the screen at a time. In an exam nothing is repeated or made easier. */
+export default function Player({ steps, sky, exam, onDone, onQuit }: { steps: Step[]; sky: number; exam?: boolean; onDone: (tally: Tally[]) => void; onQuit: () => void }) {
   const [queue, setQueue] = useState<Queued[]>(steps);
   const [i, setI] = useState(0);
   const tally = useRef<Tally[]>([]);
   const seen = useRef(new Set<string>());
-  const [height, setHeight] = useState(250);
   const [leaving, setLeaving] = useState(false);
   const step = queue[i]!;
-
-  useEffect(() => {
-    const fit = () => setHeight(Math.max(150, Math.min(440, window.innerHeight * 0.47)));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
 
   const next = () => {
     if (i + 1 >= queue.length) return onDone(tally.current);
@@ -177,26 +170,28 @@ export default function Player({ steps, sky, onDone, onQuit }: { steps: Step[]; 
       tally.current.push({ skill: s.skill, right });
       changeLearner((l) => answered(l, s.skill, right, localDay()));
     }
-    if (!right && queue.filter((x) => x.again).length < MOST_REPEATS) setQueue([...queue, { do: "ask", skill: s.skill, level: Math.max(1, (s.level ?? 2) - (s.again ? 1 : 0)), again: true }]);
+    if (!right && !exam && queue.filter((x) => x.again).length < MOST_REPEATS) setQueue([...queue, { do: "ask", skill: s.skill, level: Math.max(1, (s.level ?? 2) - (s.again ? 1 : 0)), again: true }]);
   };
 
   return (
     <main className="play inked" style={skyStyle(sky)}>
       <header className="playbar">
         <button className="icon-btn" aria-label="Leave" onClick={() => (i > 0 ? setLeaving(true) : onQuit())}><Glyph name="close" /></button>
+        {exam && <span className="count-off">{Math.min(i + 1, queue.length)} of {queue.length}</span>}
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={i}>
           <span style={{ width: `${((i + 0.15) / queue.length) * 100}%` }} />
         </div>
       </header>
+      <Sun at={(i + 0.3) / queue.length} night={sky % 5 === 4} />
       <div className="playbody" key={i}>
-        {step.do === "meet" && <MeetStep step={step} height={height} onNext={next} />}
-        {step.do === "tell" && <TellStep step={step} height={height} onNext={next} />}
-        {step.do === "ask" && <AskStep step={step} height={height} avoid={seen.current} onAnswer={onAnswer} onNext={next} />}
+        {step.do === "meet" && <MeetStep step={step} onNext={next} />}
+        {step.do === "tell" && <TellStep step={step} onNext={next} />}
+        {step.do === "ask" && <AskStep step={step} exam={exam} avoid={seen.current} onAnswer={onAnswer} onNext={next} />}
       </div>
       {leaving && (
         <div className="drawer over" role="alertdialog" aria-label="Leave the lesson?">
           <p className="verdict">Leave now?</p>
-          <p className="why">What you&rsquo;ve answered is saved, but this lesson starts over next time.</p>
+          <p className="why">What you&rsquo;ve answered is saved, but this one starts over next time.</p>
           <div className="row">
             <button className="btn line" onClick={onQuit}>Leave</button>
             <button className="btn" onClick={() => setLeaving(false)}>Stay</button>

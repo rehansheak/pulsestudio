@@ -1,4 +1,6 @@
 // Everything the course can ask. The right answer always comes from the sound that was built.
+import { ADVANCED } from "./advanced.ts";
+import { KEYS, SCALE, type Rng, beatName, chordLabel, chords, drumPattern, keyFor, pick, scale, shuffle } from "./bits.ts";
 import { Build, Name, type Score, type Show, after, nameOfNote, versus } from "./score.ts";
 import { INTERVAL_NAMES, letter, midiOf } from "./tune.ts";
 
@@ -7,7 +9,12 @@ export type SkillId =
   | "pulse" | "echo" | "drawn" | "meter"
   | "steps" | "leap" | "mode" | "who7" | "back"
   | "triad" | "color" | "away" | "loop"
-  | "read" | "place" | "sight";
+  | "read" | "place" | "sight"
+  | "black" | "signature" | "bass" | "moved"
+  | "sixteen" | "offbeat" | "six" | "written"
+  | "interval" | "gap" | "dictate" | "match"
+  | "quality" | "seventh" | "bottom" | "cadence"
+  | "progress" | "fit" | "compose";
 
 export const SKILLS: Record<SkillId, { name: string; can: string }> = {
   home: { name: "Home", can: "hear when a tune gets home" },
@@ -24,14 +31,46 @@ export const SKILLS: Record<SkillId, { name: string; can: string }> = {
   who7: { name: "Any note", can: "name notes of the scale by ear" },
   back: { name: "Play it back", can: "play a short tune back by ear" },
   triad: { name: "Building chords", can: "build a chord on any note" },
-  color: { name: "Chord colour", can: "tell a major chord from a minor one" },
+  color: { name: "Bright or dark", can: "tell a major chord from a minor one" },
   away: { name: "Home and away", can: "hear a chord leave home" },
   loop: { name: "Chord order", can: "write down chords by ear" },
   read: { name: "Reading notes", can: "read a note on the staff" },
   place: { name: "Writing notes", can: "write a note on the staff" },
   sight: { name: "Reading a line", can: "play a line you've never heard" },
+  black: { name: "Sharps and flats", can: "find any note on a piano" },
+  signature: { name: "Key signatures", can: "name a key from its sharps or flats" },
+  bass: { name: "Bass clef", can: "read the bass clef" },
+  moved: { name: "Changing key", can: "hear a song move to a new home" },
+  sixteen: { name: "Fast notes", can: "tap back sixteenth notes" },
+  offbeat: { name: "Off the beat", can: "hear a rhythm land between the beats" },
+  six: { name: "Twos and threes", can: "hear whether beats split in two or three" },
+  written: { name: "Written rhythm", can: "read real rhythm notation" },
+  interval: { name: "Intervals", can: "name the distance between two notes by ear" },
+  gap: { name: "Intervals on paper", can: "name an interval on the staff" },
+  dictate: { name: "Dictation", can: "write down a tune you hear" },
+  match: { name: "Spot the score", can: "match a tune to its sheet music" },
+  quality: { name: "Four kinds of chord", can: "tell major, minor, diminished and augmented apart" },
+  seventh: { name: "Seventh chords", can: "hear the fourth note in a chord" },
+  bottom: { name: "Inversions", can: "hear which note is on the bottom of a chord" },
+  cadence: { name: "Cadences", can: "hear how a phrase ends" },
+  progress: { name: "Five chords", can: "write down five different chords by ear" },
+  fit: { name: "Choosing chords", can: "pick the chord that holds up a tune" },
+  compose: { name: "Writing", can: "write an answer to a musical question" },
 };
 
+export interface Option {
+  label: string;
+  rhythm?: number[];
+  /** Real notation, in sixteenths. */
+  written?: number[];
+  staff?: number[];
+}
+/** Something printed on the stage while you decide. */
+export interface Paper {
+  notes: number[];
+  /** Sharps if positive, flats if negative. */
+  sign?: number;
+}
 interface Base {
   skill: SkillId;
   prompt: string;
@@ -42,30 +81,17 @@ interface Base {
   compare?: (given: number[]) => Score;
 }
 export type Question = Base & (
-  | { kind: "pick"; options: { label: string; rhythm?: number[] }[]; answer: number; eyes: number; reveal: Show }
-  | { kind: "tap"; notes: number[]; answers: number[]; key: number; dark?: boolean; staff?: number; stuck?: number }
+  | { kind: "pick"; options: Option[]; answer: number; eyes: number; reveal: Show; paper?: Paper }
+  | { kind: "tap"; notes: number[]; answers: number[]; key: number; dark?: boolean; staff?: number; stuck?: number; clef?: "bass" }
+  | { kind: "keys"; low: number; high: number; answers: number[] }
+  | { kind: "compose"; given: number[]; blanks: number; notes: number[]; rules: { text: string; ok: (line: number[]) => boolean }[] }
   | { kind: "build"; notes: number[]; root: number; answers: number[] }
   | { kind: "beat"; bpm: number }
-  | { kind: "echo"; pattern: number[]; bpm: number }
+  | { kind: "echo"; pattern: number[]; bpm: number; grid?: number }
   | { kind: "slots"; chords: number[]; choices: number[] }
   | { kind: "place"; note: number }
-  | { kind: "play"; line: number[]; notes: number[]; staff: boolean }
+  | { kind: "play"; line: number[]; notes: number[]; staff: boolean; write?: boolean }
 );
-
-type Rng = () => number;
-const pick = <T,>(a: readonly T[], r: Rng): T => a[Math.floor(r() * a.length)]!;
-const shuffle = <T,>(a: readonly T[], r: Rng): T[] => {
-  const out = [...a];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
-};
-const SCALE = [0, 1, 2, 3, 4, 5, 6, 7];
-const scale = (...star: number[]): Show => ({ as: "notes", notes: SCALE, star });
-const KEYS = [-5, -3, -2, 2, 3, 5];
-const keyFor = (level: number, r: Rng) => (level < 2 ? 0 : pick(KEYS, r));
 
 /** Tunes that stop right before home. */
 export const UNFINISHED = [
@@ -104,28 +130,9 @@ const RHYTHMS = [
   [[0, 2, 6], [0, 4, 6], [0, 2, 3, 6], [0, 1, 4, 6], [0, 2, 4, 5], [0, 4, 5, 6, 7], [0, 1, 2, 6]],
   [[0, 3, 4, 6], [0, 3, 6], [0, 2, 3, 5, 6], [0, 1, 3, 4, 6], [0, 3, 5, 6], [0, 2, 5, 6]],
 ];
-export function drumPattern(pattern: number[], bpm: number): Score {
-  const b = new Build();
-  const eighth = 30 / bpm;
-  for (let beat = 0; beat < 4; beat++) b.put("hat", beat * eighth * 2, { gain: 0.3 });
-  pattern.forEach((s, i) => {
-    b.put("marimba", s * eighth, { freq: 392, dur: 0.4, gain: 0.95 });
-    b.sing.push({ at: s * eighth, end: (pattern[i + 1] ?? 8) * eighth - 0.05, d: i });
-  });
-  b.t = 8 * eighth;
-  return b.done(0.1);
-}
-const beatName = (step: number) => (step % 2 ? `the "and" after beat ${Math.floor(step / 2) + 1}` : `beat ${step / 2 + 1}`);
-
-const CHORD: Record<number, string> = { 0: "Home (I)", 3: "Out (IV)", 4: "Away (V)", 5: "Dark (vi)" };
-export const chordLabel = (r: number) => CHORD[r]!;
-const chords = (roots: number[], key = 0, len = 0.85) => {
-  const b = new Build(key);
-  roots.forEach((r) => b.chord(r, len));
-  return b.done();
-};
-
-const MAKERS: Record<SkillId, (level: number, r: Rng) => Question> = {
+export type Maker = (level: number, r: Rng) => Question;
+const MAKERS: Record<SkillId, Maker> = {
+  ...ADVANCED,
   home(level, r) {
     const key = keyFor(level, r);
     const ds = pick(level < 2 ? UNFINISHED.slice(0, 4) : UNFINISHED, r);
@@ -487,7 +494,9 @@ export const makeQuestion = (skill: SkillId, level: number, rng: Rng = Math.rand
 export function isRight(q: Question, given: number[]): boolean {
   switch (q.kind) {
     case "pick": return given[0] === q.answer;
-    case "tap": return q.answers.includes(given[0]!);
+    case "tap":
+    case "keys": return q.answers.includes(given[0]!);
+    case "compose": return given.length === q.blanks && q.rules.every((x) => x.ok([...q.given, ...given]));
     case "build": return q.answers.length === given.length && q.answers.every((a) => given.includes(a));
     case "slots": return q.chords.every((c, i) => given[i] === c);
     case "place": return given[0] === q.note;
@@ -517,13 +526,14 @@ export function judgeBeat(offsets: (number | null)[], bpm: number, alone: number
   return { right: false, say: "The taps were uneven. Move your whole hand like a drumstick and let it bounce." };
 }
 
-export function judgeEcho(pattern: number[], offsets: (number | null)[], extra: number): { right: boolean; say: string } {
+export function judgeEcho(pattern: number[], offsets: (number | null)[], extra: number, grid = 8): { right: boolean; say: string } {
+  const near = grid > 8 ? 95 : 125;
   const hit = offsets.filter((o): o is number => o !== null);
   const lag = hit.length ? Math.max(-120, Math.min(120, middle(hit))) : 0;
-  const missed = offsets.findIndex((o) => o === null || Math.abs(o - lag) > 125);
-  if (missed >= 0) return { right: false, say: `Close. You missed the one on ${beatName(pattern[missed]!)}. Watch the picture while it plays again.` };
+  const missed = offsets.findIndex((o) => o === null || Math.abs(o - lag) > near);
+  if (missed >= 0) return { right: false, say: `You missed the one on ${beatName(pattern[missed]!, grid)}. Watch the picture while it plays again.` };
   if (extra > 0) return { right: false, say: `You had the notes, plus ${extra} extra. The long notes need room.` };
   return { right: true, say: `${pattern.length} notes, one listen.` };
 }
 
-
+export { chordLabel, drumPattern };

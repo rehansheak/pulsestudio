@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, APP_STORE_ID, SITE } from "@/lib/brand";
 import AppNavigation from "@/components/AppNavigation";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import AudioLifecycle from "@/components/AudioLifecycle";
 import Inks from "@/components/Inks";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: APP_NAME,
-  description: "Learn how music works by ear. Twenty short lessons, practice that comes back before you forget, and your own tunes to try it on.",
+  description: "Forty short lessons that teach you to hear, read and write music. Start with one tune that stops a note too early.",
+  openGraph: { title: "It stops one note early. Can you finish it?", description: "Forty short lessons that teach you to hear, read and write music. Start with one tune that stops a note too early.", images: ["/og.png"], url: SITE, siteName: APP_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
+  ...(APP_STORE_ID ? { itunes: { appId: APP_STORE_ID } } : {}),
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

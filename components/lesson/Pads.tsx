@@ -99,8 +99,8 @@ export function BeatPad({ bpm, answered, onDone }: { bpm: number; answered: bool
     <button className={`pad${quiet ? " quiet" : ""}`} aria-label={running ? "Tap the beat" : "Start"} {...tapProps(tap)}>
       <span className="padword">{!running ? (answered ? "" : "Tap to start") : quiet ? "Keep going" : at < 2 ? "Find the beat" : "Tap along"}</span>
       <span className="drummer">
-        <Note d={0} height={150} singing={running && !quiet && clock.t! % beat < beat * 0.5} mood={quiet ? "asleep" : "still"} />
-        <span className="you"><Note key={hits} d={4} height={120} singing={hits > 0} /></span>
+        <Note d={0} height={210} singing={running && !quiet && clock.t! % beat < beat * 0.5} mood={quiet ? "asleep" : "still"} />
+        <span className="you"><Note key={hits} d={4} height={165} singing={hits > 0} /></span>
       </span>
       <span className="beats" aria-hidden>
         {Array.from({ length: total }, (_, i) => <i key={i} className={`${i <= at ? "past" : ""}${i >= withDrums ? " alone" : ""}`} />)}
@@ -110,9 +110,10 @@ export function BeatPad({ bpm, answered, onDone }: { bpm: number; answered: bool
   );
 }
 
-export function EchoPad({ pattern, bpm, answered, on, onDone }: { pattern: number[]; bpm: number; answered: boolean; on: number | null; onDone: Done }) {
-  const half = 30 / bpm;
-  const bar = 8 * half;
+export function EchoPad({ pattern, bpm, grid = 8, answered, on, onDone }: { pattern: number[]; bpm: number; grid?: number; answered: boolean; on: number | null; onDone: Done }) {
+  const beat = 60 / bpm;
+  const bar = 4 * beat;
+  const slot = bar / grid;
   const clock = useClock();
   const taps = useRef<number[]>([]);
   const [mine, setMine] = useState<number[]>([]);
@@ -124,11 +125,11 @@ export function EchoPad({ pattern, bpm, answered, on, onDone }: { pattern: numbe
     setMine([]);
     const events: Clip["events"] = [];
     // One bar to count in, one to listen, one for you.
-    for (let i = 0; i < 12; i++) events.push({ at: i * 2 * half, sound: { kind: "hat", gain: i < 4 ? 0.6 : 0.32 } });
-    pattern.forEach((s) => events.push({ at: bar + s * half, sound: { kind: "marimba", freq: 392, dur: 0.4, gain: 0.95 } }));
+    for (let i = 0; i < 12; i++) events.push({ at: i * beat, sound: { kind: "hat", gain: i < 4 ? 0.6 : 0.32 } });
+    pattern.forEach((s) => events.push({ at: bar + s * slot, sound: { kind: "marimba", freq: 392, dur: 0.4, gain: 0.95 } }));
     void clock.run({ events, length: 3 * bar + 0.15 }, () => {
-      const offsets = matchTaps(pattern.map((s) => 2 * bar + s * half), taps.current, 0.22);
-      const { right, say } = judgeEcho(pattern, offsets, taps.current.length - offsets.filter((o) => o !== null).length);
+      const offsets = matchTaps(pattern.map((s) => 2 * bar + s * slot), taps.current, Math.min(0.22, slot * 0.9));
+      const { right, say } = judgeEcho(pattern, offsets, taps.current.length - offsets.filter((o) => o !== null).length, grid);
       onDone(right, say);
     });
   };
@@ -139,18 +140,18 @@ export function EchoPad({ pattern, bpm, answered, on, onDone }: { pattern: numbe
     taps.current.push(now);
     setMine((m) => [...m, Math.max(0, ((now - 2 * bar) / bar) * 100)]);
   };
-  const word = turn === null ? (answered ? "" : "Tap to start") : turn === 0 ? `Ready, ${["one", "two", "three", "four"][Math.min(3, Math.floor(clock.t! / (2 * half)))]}` : turn === 1 ? "Listen" : "You";
+  const word = turn === null ? (answered ? "" : "Tap to start") : turn === 0 ? `Ready, ${["one", "two", "three", "four"][Math.min(3, Math.floor(clock.t! / beat))]}` : turn === 1 ? "Listen" : "You";
   return (
     <button className={`pad${turn === 2 ? " yours" : ""}`} aria-label={turn === null ? "Start" : "Tap the rhythm"} {...tapProps(tap)}>
       <span className="padword">{word}</span>
       <span className="drummer">
-        <Note d={0} height={150} singing={turn === 1 && pattern.some((s) => clock.t! - bar >= s * half && clock.t! - bar < s * half + 0.12)} look={turn === 2 ? 1 : 0} />
-        <span className="you"><Note key={mine.length} d={4} height={120} singing={mine.length > 0} look={turn === 1 ? -1 : 0} /></span>
+        <Note d={0} height={210} singing={turn === 1 && pattern.some((s) => clock.t! - bar >= s * slot && clock.t! - bar < s * slot + 0.12)} look={turn === 2 ? 1 : 0} />
+        <span className="you"><Note key={mine.length} d={4} height={165} singing={mine.length > 0} look={turn === 1 ? -1 : 0} /></span>
       </span>
       <span className="track" aria-hidden>
         {turn !== null && turn > 0 && <em style={{ left: `${inBar}%` }} />}
         {mine.map((p, i) => <i key={i} style={{ left: `${Math.min(98, p)}%` }} />)}
-        {answered && <Rhythm pattern={pattern} on={on} />}
+        {answered && <Rhythm pattern={pattern} on={on} grid={grid} />}
       </span>
     </button>
   );

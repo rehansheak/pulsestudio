@@ -65,14 +65,22 @@ In App Store Connect open **TestFlight**, make an internal group, and add yourse
 - [ ] Poking the notes feels instant, sliding along them works, and the phone ticks on each one.
 - [ ] In "When the drums stop," steady tapping is marked right and sloppy tapping isn't.
 - [ ] Share the sound opens the share sheet and the file plays.
+- [ ] Finish a lesson, add a bar, and play the song.
+- [ ] Solve Today's five and share the result to Messages.
 - [ ] Turn on the daily reminder for two minutes from now and see it arrive.
 - [ ] Finish a lesson and draw a tune, close the app completely, open it again. Both are there.
 - [ ] It all works in airplane mode.
 
 ## 6. Submit (parent)
 
-Copy the text from [APP_STORE_LISTING.md](./APP_STORE_LISTING.md), add the screenshots, pick the build, press
+Copy the text from [APP_STORE_LISTING.md](./APP_STORE_LISTING.md), add the pictures (`large` for the 6.9-inch slot, `medium` for 6.3-inch), pick the build, press
 **Add for Review**, then **Submit**.
+
+Then put the app's number (App Store Connect, App Information, Apple ID) in `APP_STORE_ID` in `lib/brand.ts`. That adds
+the "Rate it" link in the app and a download banner on the website.
+
+To sell in the European Union, Apple also asks whether you're a trader. That's a legal question about the
+parent's own situation, so they should read Apple's explanation on that form before answering.
 
 ## If Apple says no
 

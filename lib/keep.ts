@@ -5,7 +5,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 
-export const KEPT_KEYS = ["pulsestudio-tunes", "pulsestudio-learner", "pulsestudio-feel-beat", "pulsestudio-reminder"];
+export const KEPT_KEYS = ["pulsestudio-tunes", "pulsestudio-learner", "pulsestudio-song", "pulsestudio-five", "pulsestudio-feel-beat", "pulsestudio-reminder"];
 
 export function readKept(key: string): string | null {
   try {

@@ -52,7 +52,7 @@ export default function TunesPage() {
           {count === 0 ? "Your tune. Now find out what it can do." : count === 12 ? "All twelve variations. The piece is finished." : `${count} of 12 variations kept.`}
         </p>
       </div>
-      <Skyline theme={tune.theme} height="clamp(170px, 28dvh, 300px)" now={on === "tune" ? player.now : null} label={`${tune.name}, drawn`} />
+      <Skyline theme={tune.theme} height="clamp(200px, 36dvh, 400px)" now={on === "tune" ? player.now : null} label={`${tune.name}, drawn`} />
       <div className="land">
         <div className="in" style={{ paddingTop: 6 }}>
           <div className="row">

@@ -33,6 +33,8 @@ export function clearLearner() {
   writeKept(KEY, null);
   // Scores from the first version of the app.
   writeKept("music-lab-progress", null);
+  writeKept("pulsestudio-song", null);
+  writeKept("pulsestudio-five", null);
   listeners.forEach((l) => l());
 }
 

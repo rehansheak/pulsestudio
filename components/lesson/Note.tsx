@@ -21,7 +21,8 @@ const still = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-re
 
 interface Props {
   d: number;
-  height: number;
+  /** Pixels, or a share of the space it stands in. */
+  height: number | string;
   singing?: boolean;
   mood?: Mood;
   /** Where to look: -1 is left, 1 is right. */

@@ -31,7 +31,7 @@ export function explainLeap(theme: Theme, i: number, filled: boolean): string {
   const from = `${letter(a.degree)} to ${letter(b.degree)}`;
   if (half === 0) return `${from} is the same note again.`;
   const size = `${from} is a ${name}, ${half} half ${half === 1 ? "step" : "steps"}.`;
-  if (!isLeap(notes, i)) return `${size} They're neighbours in the scale, so there's nothing in between to fill.`;
+  if (!isLeap(notes, i)) return `${size} They're neighbors in the scale, so there's nothing in between to fill.`;
   return filled ? `${size} The white notes walk you across it. They're called passing notes.` : `${size} That's a leap. Tap it again to walk across instead.`;
 }
 

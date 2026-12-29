@@ -12,8 +12,11 @@ export interface Score {
 /** What to put on the stage while it plays. */
 export type Show =
   | { as: "notes"; notes: number[]; star?: number[]; mode?: "minor" }
-  | { as: "rhythm"; pattern: number[] }
-  | { as: "staff"; notes: number[] }
+  | { as: "stack"; notes: { d: number; midi: number }[] }
+  | { as: "keys"; low: number; high: number; star: number[] }
+  | { as: "written"; pattern: number[] }
+  | { as: "rhythm"; pattern: number[]; grid?: number }
+  | { as: "staff"; notes: number[]; clef?: "bass"; sign?: number }
   | { as: "count"; to: number };
 type Kind = "piano" | "marimba" | "flute";
 

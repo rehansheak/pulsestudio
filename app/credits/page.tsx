@@ -49,7 +49,7 @@ export default function CreditsPage() {
           twelve labs, and it&rsquo;s the tune you get from &ldquo;Use one you know.&rdquo;
         </p>
         <h2>Lettering</h2>
-        <p>Archivo, by Omnibus-Type. The treble clef is from Bravura, by Steinberg. Both use the SIL Open Font License.</p>
+        <p>Archivo, by Omnibus-Type. The clefs, sharp and flat are from Bravura, by Steinberg. Both use the SIL Open Font License.</p>
       </article>
     </main>
   );

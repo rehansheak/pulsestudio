@@ -1,5 +1,24 @@
 # Changelog
 
+## December 29, 2026, third pass
+
+**A course you can finish**
+- Twenty more lessons: Keys, Groove, Distance, Color and Make. Forty in all, covering 39 skills.
+- Each unit ends in a check: ten questions, no help, eight to pass.
+- A skill is yours once it has held for a week and you can do it at the hardest level. When all of them have, the recital opens.
+- New kinds of question: find a key on a piano, read bass clef and key signatures, write down what you hear, choose the chords, finish a phrase.
+
+**Things that stay yours**
+- A song that gains one bar per lesson and one band member per check. You can name it, play it and share it.
+- Today's five, a daily tune to find by ear, with a result you can paste anywhere.
+- The app counts days played and never resets it. There is no streak.
+- One reminder, offered once after the first lesson and tied to something you already do each day.
+
+**Fuller screens**
+- The notes fill the space they stand in, on any size of phone. A sun climbs as the lesson goes on.
+- Ten skies, one per unit. Rhythms and written notes have faces.
+- Short phones hide the options you didn't pick, so the picture has room.
+
 ## December 29, 2026, second pass
 
 **It teaches now**

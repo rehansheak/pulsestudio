@@ -16,6 +16,9 @@ export function useScore() {
   const [playing, setPlaying] = useState(false);
   const [singing, setSinging] = useState<Singing | null>(null);
   const [part, setPart] = useState(0);
+  const [score, setScore] = useState<Score | null>(null);
+  /** How many notes have been heard so far this time through. */
+  const [heard, setHeard] = useState(0);
   const frame = useRef(0);
 
   const stop = useCallback(() => {
@@ -31,6 +34,8 @@ export function useScore() {
     if (!s.clip.events.length) return then?.();
     setPlaying(true);
     setPart(0);
+    setScore(s);
+    setHeard(0);
     const start = await playEvents(s.clip.events);
     if (start === null) return;
     const generation = getPlaybackGeneration();
@@ -47,6 +52,7 @@ export function useScore() {
       const k = s.sing.findIndex((n) => t >= n.at && t < n.end);
       if (k !== last) {
         last = k;
+        if (k >= 0) setHeard(k + 1);
         setSinging(k < 0 ? null : { d: [s.sing[k]!.d, ...(s.sing[k]!.also ?? [])], k });
       }
       if (s.parts) setPart(s.parts.reduce((p, x, i) => (t >= x.at - 0.05 ? i : p), 0));
@@ -55,6 +61,6 @@ export function useScore() {
     frame.current = requestAnimationFrame(tick);
   }, [stop]);
 
-  return { play, stop, playing, singing, part };
+  return { play, stop, playing, singing, part, score, heard };
 }
 export type ScorePlayer = ReturnType<typeof useScore>;

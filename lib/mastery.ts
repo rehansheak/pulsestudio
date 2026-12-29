@@ -15,12 +15,18 @@ export interface Known {
   first: number[];
   /** Your latest answers, newest last. */
   last: number[];
+  /** The day it first held after a week away. Lost only if it slips all the way back. */
+  held?: string;
 }
 export interface Learner {
   known: Partial<Record<SkillId, Known>>;
   lessons: Record<string, string>;
+  /** Unit checks passed, by unit number, and the day. */
+  checks: Record<string, string>;
+  /** The day the recital was passed. */
+  recital?: string;
 }
-export const NEW_LEARNER: Learner = { known: {}, lessons: {} };
+export const NEW_LEARNER: Learner = { known: {}, lessons: {}, checks: {} };
 
 /** Days until a skill gets sleepy, longer each time it holds. */
 export const GAPS = [1, 2, 7, 16, 35, 80];
@@ -45,12 +51,16 @@ export function answered(l: Learner, skill: SkillId, right: boolean, day: string
 export const daysLeft = (k: Known, today: string) => GAPS[k.box]! - daysBetween(k.day, today);
 export const isSleepy = (k: Known, today: string) => daysLeft(k, today) <= 0;
 
-/** Finish a lesson or a practice round. Coming back on time and doing well makes the next gap longer. */
+/**
+ * Finish a lesson or a practice round. Coming back on time and doing well makes the next gap longer.
+ * Getting half right keeps the gap where it is, so one slip doesn't undo a month.
+ */
 export function lookedAfter(l: Learner, skill: SkillId, share: number, day: string): Learner {
   const k = l.known[skill] ?? fresh(day);
   const due = isSleepy(k, day);
-  const box = share < 0.6 ? Math.max(0, k.box - 1) : due ? Math.min(GAPS.length - 1, k.box + 1) : k.box;
-  return { ...l, known: { ...l.known, [skill]: { ...k, box, day } } };
+  const box = share < 0.5 ? Math.max(0, k.box - 1) : due && share >= 0.6 ? Math.min(GAPS.length - 1, k.box + 1) : k.box;
+  const held = box >= 3 ? (k.held ?? day) : box <= 1 ? undefined : k.held;
+  return { ...l, known: { ...l.known, [skill]: { ...k, box, day, held } } };
 }
 
 export const sleepy = (l: Learner, today: string) =>
@@ -66,3 +76,17 @@ export function practiceRound(l: Learner, today: string, size = 10): SkillId[] {
   if (!chosen.length) return [];
   return Array.from({ length: Math.max(chosen.length, Math.min(size, chosen.length * 3)) }, (_, i) => chosen[i % chosen.length]!);
 }
+
+/**
+ * A skill is yours when it held after a week away, at the hardest level, and you're getting most of them right.
+ * One good day can't do it.
+ */
+export type Hold = "learning" | "steady" | "yours";
+export function holdOf(k: Known): Hold {
+  if (k.held && k.level >= 3 && share(k.last) >= 0.75) return "yours";
+  return k.held || k.box >= 2 ? "steady" : "learning";
+}
+export const yours = (l: Learner) => (Object.entries(l.known) as [SkillId, Known][]).filter(([, k]) => holdOf(k) === "yours").map(([s]) => s);
+/** The recital opens when every check is passed and every skill has held for a week. */
+export const heldAWeek = (l: Learner) => Object.values(l.known).filter((k) => k!.held).length;
+export const readyForRecital = (l: Learner, units: number, skills: number) => Object.keys(l.checks).length >= units && heldAWeek(l) >= skills;

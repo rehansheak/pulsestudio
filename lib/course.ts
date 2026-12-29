@@ -2,7 +2,8 @@
 // because people already hear most of this and only need the name for it.
 import type { LabId } from "./labs.ts";
 import { Build, type Score, type Show, after } from "./score.ts";
-import { type SkillId, drumPattern } from "./skills.ts";
+import { chords, drumPattern } from "./bits.ts";
+import type { SkillId } from "./skills.ts";
 
 export type Step =
   | { do: "meet"; text: string; notes: number[] }
@@ -150,7 +151,7 @@ export const COURSE: Unit[] = [
       {
         id: "leap", name: "Next door or a jump", skill: "leap",
         steps: [
-          guess("leap", "Two notes. Neighbours, or not?"),
+          guess("leap", "Two notes. Neighbors, or not?"),
           tell("The distance between two notes is an interval. Count both ends: do to mi is a 3rd.", star(0, 1, 2), () => new Build().line([0, 1, 2], 0.4).rest(0.2).note(0, 0.5).note(2, 0.8).done()),
           ...ask("leap", 3, 1),
           tell("Do to sol is a 5th. It's the sound of a fanfare.", star(0, 4), () => new Build().note(0, 0.6).note(4, 1).done()),
@@ -258,10 +259,245 @@ export const COURSE: Unit[] = [
         ],
       },
       {
-        id: "mix", name: "All of it", skill: "sight",
+        id: "mix", name: "Halfway", skill: "sight",
         steps: [
-          tell("Last one. Nothing new in here, only everything you've learned, in no order at all.", all, () => new Build().line(ALL, 0.22).done()),
+          tell("Halfway. Nothing new in here, only everything you've learned so far, in no order at all.", all, () => new Build().line(ALL, 0.22).done()),
           ...(["home", "sight", "echo", "who7", "loop", "mode", "place", "back", "color", "sight"] as SkillId[]).flatMap((s) => ask(s, 1, 2)),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Keys", goal: "Find any note, in any key, in either clef.", inks: 5, labs: ["scales", "pitch"],
+    lessons: [
+      {
+        id: "black", name: "The black keys", skill: "black",
+        steps: [
+          tell("Same notes, laid on their side. White keys are the letters. The black keys sit in twos and threes, so you never get lost.", { as: "keys", low: 60, high: 76, star: [60, 72] }, () => new Build().line(ALL, 0.3).done()),
+          guess("black", "C is always just left of the two black keys."),
+          ...ask("black", 2, 1),
+          tell("Sharp means half a step up. Flat means half a step down. So F sharp and G flat are the same key with two names.", { as: "keys", low: 60, high: 76, star: [66] }, () => {
+            const b = new Build();
+            [65, 66, 67].forEach((m, i) => b.put("piano", i * 0.6, { freq: 440 * 2 ** ((m - 69) / 12), dur: 0.8, gain: 0.85 }));
+            b.t = 2.2;
+            return b.done();
+          }),
+          ...ask("black", 3, 2), ...ask("steps", 1, 2), ...ask("black", 1, 3),
+        ],
+      },
+      {
+        id: "signature", name: "Marks at the front", skill: "signature",
+        steps: [
+          tell("Start the scale on G and one note comes out wrong, unless F goes up half a step. So G major carries one sharp.", { as: "staff", notes: [4, 5, 6, 7, 8, 9], sign: 1 }, () => new Build(-5).line(ALL, 0.3).done()),
+          guess("signature", "One sharp is G. One flat is F. None is C."),
+          ...ask("signature", 2, 1),
+          tell("Sharps: the last one is ti, so home is half a step up. Flats: the second-to-last one is home.", { as: "staff", notes: [], sign: 2 }, () => new Build(2).line(ALL, 0.26).done()),
+          ...ask("signature", 3, 2), ...ask("black", 1, 2), ...ask("signature", 1, 3),
+        ],
+      },
+      {
+        id: "bass", name: "The low clef", skill: "bass",
+        steps: [
+          tell("Low notes would need too many extra lines, so they get their own clef. The two dots hug the line where F lives.", { as: "staff", notes: [-4], clef: "bass" }, () => new Build().note(-4, 1.2).done()),
+          guess("bass", "Find the line between the dots. That's F. Count from there."),
+          ...ask("bass", 3, 1),
+          tell("Left hands, bass guitars and deep voices all read this one.", { as: "staff", notes: [-10, -8, -6, -4, -2], clef: "bass" }, () => new Build().line([-10, -8, -6, -4, -2], 0.45).done()),
+          ...ask("bass", 2, 2), ...ask("sight", 1, 2), ...ask("bass", 1, 3),
+        ],
+      },
+      {
+        id: "moved", name: "Moving house", skill: "moved",
+        steps: [
+          guess("moved", "Hum where the first one stops. Does the second one stop there too?"),
+          tell("Home can move in the middle of a song. When the last chorus suddenly lifts, that's a key change.", star(0, 7), () => after(new Build(0).under(0, 1.4).line([2, 1, 0], 0.45).done(), new Build(2).chord(4, 0.7).under(0, 1.4).line([2, 1, 0], 0.45).done())),
+          ...ask("moved", 3, 1), ...ask("away", 1, 2), ...ask("moved", 2, 2), ...ask("signature", 1, 2),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Groove", goal: "Feel it, tap it and read it, even when it's tricky.", inks: 6, labs: ["groove", "rhythm"],
+    lessons: [
+      {
+        id: "sixteen", name: "Four in a beat", skill: "sixteen",
+        steps: [
+          tell("Cut a beat in four and you get sixteenth notes. Say \"one-ee-and-uh\" and every sound gets a tap.", { as: "rhythm", pattern: [0, 1, 2, 3, 4, 8, 12], grid: 16 }, () => drumPattern([0, 1, 2, 3, 4, 8, 12], 66, 16)),
+          guess("sixteen", "One beat is fast. The rest are plain."),
+          ...ask("sixteen", 2, 1),
+          tell("Long-short-short sounds like a horse. Short-short-long is the same horse backwards.", { as: "rhythm", pattern: [0, 2, 3, 4, 6, 7, 8, 12], grid: 16 }, () => drumPattern([0, 2, 3, 4, 6, 7, 8, 12], 70, 16)),
+          ...ask("sixteen", 2, 2), ...ask("echo", 1, 2), ...ask("sixteen", 1, 2),
+        ],
+      },
+      {
+        id: "offbeat", name: "In between", skill: "offbeat",
+        steps: [
+          guess("offbeat", "Tap your foot with the drums and see if the melody meets it."),
+          tell("Landing between the beats is called syncopation. Your body fills in the missing beat, so you move.", { as: "rhythm", pattern: [1, 3, 5, 7] }, () => drumPattern([1, 3, 5, 7], 92)),
+          ...ask("offbeat", 3, 1), ...ask("pulse", 1, 2),
+          tell("Most grooves mix the two. A few notes on the beat, then one that jumps in early.", { as: "rhythm", pattern: [0, 3, 6] }, () => drumPattern([0, 3, 6], 100)),
+          ...ask("offbeat", 2, 2), ...ask("echo", 1, 3),
+        ],
+      },
+      {
+        id: "six", name: "Rolling along", skill: "six",
+        steps: [
+          guess("six", "Big beats for your foot, small notes on top."),
+          tell("When every beat splits in three, music rolls like a wheel. On paper that's 6/8: two big beats, three small notes in each.", { as: "count", to: 3 }, () => {
+            const b = new Build();
+            for (let i = 0; i < 6; i++) {
+              b.put(i % 3 ? "hat" : "kick", i * 0.28, { gain: i % 3 ? 0.4 : 0.9 });
+              b.sing.push({ at: i * 0.28, end: i * 0.28 + 0.24, d: i % 3 });
+            }
+            b.t = 1.7;
+            return after(b.done(), b.done());
+          }),
+          ...ask("six", 3, 1), ...ask("meter", 1, 2), ...ask("six", 2, 2), ...ask("offbeat", 1, 2),
+        ],
+      },
+      {
+        id: "written", name: "What it looks like", skill: "written",
+        steps: [
+          tell("Filled with a stem is a quarter: one beat. Hollow is a half: two beats. Joined by a bar are eighths: two in one beat.", { as: "written", pattern: [0, 4, 6, 8] }, () => drumPattern([0, 4, 6, 8], 84, 16)),
+          guess("written", "Hollow notes last. Joined notes hurry."),
+          ...ask("written", 2, 1),
+          tell("A dot makes a note half as long again. A dotted quarter lasts a beat and a half, so the next note lands in between.", { as: "written", pattern: [0, 6, 8, 12] }, () => drumPattern([0, 6, 8, 12], 84, 16)),
+          ...ask("written", 2, 2), ...ask("sixteen", 1, 1), ...ask("written", 2, 2),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Distance", goal: "Write down a tune just from hearing it.", inks: 7, labs: ["intervals", "memory"],
+    lessons: [
+      {
+        id: "interval", name: "Three to know", skill: "interval",
+        steps: [
+          guess("interval", "Small, big, or the same note one floor up?"),
+          tell("An octave is the same note, higher. A 5th is a fanfare. A major 3rd is the bottom of a happy chord.", { as: "stack", notes: [{ d: 0, midi: 60 }, { d: 2, midi: 64 }, { d: 4, midi: 67 }, { d: 7, midi: 72 }] }, () => new Build().line([0, 2], 0.5).rest(0.25).line([0, 4], 0.5).rest(0.25).line([0, 7], 0.5).done()),
+          ...ask("interval", 3, 1), ...ask("who7", 1, 2),
+          tell("Add the 4th. It's how \"Here Comes the Bride\" starts. And a 2nd is simply next door.", { as: "stack", notes: [{ d: 0, midi: 60 }, { d: 1, midi: 62 }, { d: 3, midi: 65 }] }, () => new Build().line([0, 3], 0.5).note(3, 0.8).rest(0.25).line([0, 1], 0.5).done()),
+          ...ask("interval", 3, 2),
+        ],
+      },
+      {
+        id: "gap", name: "Count both ends", skill: "gap",
+        steps: [
+          guess("gap", "Start counting on the bottom note, not after it."),
+          tell("Line to the next line is a 3rd. Chords on paper are 3rds stacked up, so they look like snowmen.", { as: "staff", notes: [0, 2, 4] }, () => new Build().line([0, 2, 4], 0.45).done()),
+          ...ask("gap", 3, 1), ...ask("read", 1, 3), ...ask("gap", 2, 2),
+          tell("Two 3rds can look the same and sound different. If E to F or B to C is on the way, it's minor.", { as: "staff", notes: [2, 4] }, () => new Build().line([0, 2], 0.5).rest(0.3).line([2, 4], 0.5).done()),
+          ...ask("gap", 2, 3),
+        ],
+      },
+      {
+        id: "dictate", name: "Write what you hear", skill: "dictate",
+        steps: [
+          guess("dictate", "Hum it back first. Then ask: up, down, or a jump?"),
+          tell("Don't chase every note. Remember the shape and where it lands, then fill in the middle.", { as: "staff", notes: [0, 1, 2, 1] }, () => new Build().line([0, 1, 2, 1], 0.5).done()),
+          ...ask("dictate", 2, 1), ...ask("interval", 1, 2), ...ask("dictate", 2, 2), ...ask("back", 1, 3),
+        ],
+      },
+      {
+        id: "match", name: "Spot the score", skill: "match",
+        steps: [
+          guess("match", "Three lines, one tune. Follow it with your eyes."),
+          tell("Look for where the lines disagree before it plays. Then you only have to listen to that one spot.", { as: "staff", notes: [0, 1, 4, 2, 1] }, () => new Build().line([0, 1, 4, 2, 1], 0.45).done()),
+          ...ask("match", 2, 1), ...ask("dictate", 1, 2), ...ask("match", 2, 2), ...ask("sight", 1, 3),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Color", goal: "Hear what kind of chord it is and how a phrase ends.", inks: 8, labs: ["harmony", "sound-design"],
+    lessons: [
+      {
+        id: "quality", name: "Squeezed", skill: "quality",
+        steps: [
+          tell("You know major and minor. Drop the top note as well and the chord gets squeezed. That's diminished.", { as: "stack", notes: [{ d: 0, midi: 60 }, { d: 2, midi: 63 }, { d: 4, midi: 66 }] }, () => {
+            const b = new Build();
+            [[60, 64, 67], [60, 63, 67], [60, 63, 66]].forEach((c, i) => {
+              c.forEach((m) => b.put("piano", i * 1.3, { freq: 440 * 2 ** ((m - 69) / 12), dur: 1.3, gain: 0.45 }));
+              b.sing.push({ at: i * 1.3, end: i * 1.3 + 1.1, d: 0, also: [2, 4] });
+            });
+            b.t = 4;
+            return b.done();
+          }),
+          guess("quality", "Can it rest? Then it's major or minor. If it's tense, it's diminished."),
+          ...ask("quality", 3, 1), ...ask("color", 1, 3), ...ask("quality", 3, 2),
+        ],
+      },
+      {
+        id: "seventh", name: "One more on top", skill: "seventh",
+        steps: [
+          guess("seventh", "Plain, or is something extra in there?"),
+          tell("Skip one, take one, one more time. The new note is the 7th, and the chord starts to ache a little.", { as: "stack", notes: [{ d: 0, midi: 60 }, { d: 2, midi: 64 }, { d: 4, midi: 67 }, { d: 6, midi: 70 }] }, () => new Build(0, "mixolydian").line([0, 2, 4, 6], 0.4).done()),
+          ...ask("seventh", 2, 1),
+          tell("A low 7th pulls: that's blues. A high 7th floats: that's a slow evening.", { as: "stack", notes: [{ d: 0, midi: 60 }, { d: 2, midi: 64 }, { d: 4, midi: 67 }, { d: 6, midi: 71 }] }, () => {
+            const b = new Build();
+            [10, 11].forEach((top, i) => [0, 4, 7, top].forEach((x) => b.put("piano", i * 1.7, { freq: 440 * 2 ** ((60 + x - 69) / 12), dur: 1.6, gain: 0.42 })));
+            b.t = 3.4;
+            return b.done();
+          }),
+          ...ask("seventh", 3, 2), ...ask("quality", 1, 2), ...ask("triad", 1, 2),
+        ],
+      },
+      {
+        id: "bottom", name: "Who's on the bottom", skill: "bottom",
+        steps: [
+          tell("Same three notes, different order. Whoever's on the bottom changes how steady the chord feels.", { as: "notes", notes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], star: [2, 4, 7] }, () => new Build().line([0, 2, 4], 0.3).rest(0.4).line([2, 4, 7], 0.3).rest(0.4).line([4, 7, 9], 0.3).done()),
+          guess("bottom", "Hum the lowest note. Is it home?"),
+          ...ask("bottom", 2, 1), ...ask("who3", 1, 2), ...ask("bottom", 3, 2), ...ask("seventh", 1, 2),
+        ],
+      },
+      {
+        id: "cadence", name: "How it ends", skill: "cadence",
+        steps: [
+          guess("cadence", "Is it finished, or does it want to say more?"),
+          tell("Music has punctuation. Away to home is a full stop. Stopping on away is a comma.", star(0, 4), () => after(chords([0, 3, 4, 0], 0, 0.7), chords([0, 5, 3, 4], 0, 0.7))),
+          ...ask("cadence", 2, 1), ...ask("loop", 1, 3),
+          tell("And sometimes it's walking home and turns into the dark chord instead. That's the surprise.", star(5), () => chords([0, 3, 4, 5], 0, 0.85)),
+          ...ask("cadence", 3, 2), ...ask("bottom", 1, 2),
+        ],
+      },
+    ],
+  },
+  {
+    name: "Make", goal: "Write music of your own, and know why it works.", inks: 9, labs: ["creativity", "dynamics", "pattern"],
+    lessons: [
+      {
+        id: "progress", name: "Five chords", skill: "progress",
+        steps: [
+          guess("progress", "All four chords you know, and the lowest note still gives it away."),
+          tell("One more: the chord on re. It leads into away, and away leads home. Jazz runs on that.", star(1, 3, 5), () => chords([0, 1, 4, 0], 0, 0.85)),
+          ...ask("progress", 2, 1), ...ask("cadence", 1, 2), ...ask("progress", 2, 2), ...ask("quality", 1, 2),
+        ],
+      },
+      {
+        id: "fit", name: "Holding it up", skill: "fit",
+        steps: [
+          guess("fit", "Which home do these notes come from?"),
+          tell("Match the strong notes. If the tune sits on re and ti, away already has them both.", star(4, 6), () => {
+            const b = new Build().chord(0, 0.7);
+            return b.under(4, 1.7).line([6, 5, 4, 6], 0.45).done(0.4);
+          }),
+          ...ask("fit", 3, 1), ...ask("dictate", 1, 2), ...ask("fit", 2, 2),
+        ],
+      },
+      {
+        id: "compose", name: "Ask and answer", skill: "compose",
+        steps: [
+          tell("Most tunes come in pairs. The first half asks and stops somewhere restless. The second half answers and gets home.", star(1, 0), () => new Build().line([0, 1, 2], 0.42).note(1, 0.9).line([0, 1, 2], 0.42).under(0, 1.2).note(0, 1).done()),
+          guess("compose", "Anything goes, as long as it gets home."),
+          ...ask("compose", 2, 2), ...ask("fit", 1, 1),
+          tell("Three tricks: start like the question did, save your highest note for one spot, and leap once so it isn't all stairs.", all, () => new Build().line([0, 1, 2], 0.42).note(4, 0.8).line([0, 5, 1], 0.42).note(0, 1).done()),
+          ...ask("compose", 2, 3), ...ask("progress", 1, 2),
+        ],
+      },
+      {
+        id: "last", name: "Everything", skill: "compose",
+        steps: [
+          tell("Last lesson. A little of everything, from the first note you ever tapped. After this, the recital.", all, () => new Build().line(ALL, 0.2).chord(0, 1).done()),
+          ...(["home", "written", "interval", "bass", "progress", "seventh", "moved", "dictate", "cadence", "compose"] as SkillId[]).flatMap((s) => ask(s, 1, 2)),
         ],
       },
     ],
@@ -272,6 +508,27 @@ export const LESSONS = COURSE.flatMap((u) => u.lessons);
 export const lessonById = (id: string) => LESSONS.find((l) => l.id === id);
 export const unitOf = (id: string) => COURSE.find((u) => u.lessons.some((l) => l.id === id))!;
 
+/** Every skill a unit is responsible for. */
+export const skillsOf = (u: Unit): SkillId[] => [...new Set(u.lessons.flatMap((l) => (l.id === "who7" ? ["who7", "back"] : l.id === "mix" || l.id === "last" ? [] : [l.skill])) as SkillId[])];
+
+/** Ten questions with no help and no second tries. Eight right and the unit is yours. */
+export const CHECK_SIZE = 10;
+export const CHECK_PASS = 8;
+export function checkFor(u: number): Step[] {
+  const mine = skillsOf(COURSE[u]!);
+  const older = COURSE.slice(0, u).flatMap(skillsOf);
+  const picks = Array.from({ length: u ? 8 : CHECK_SIZE }, (_, i) => mine[i % mine.length]!);
+  if (u) picks.push(older[(u * 5) % older.length]!, older[(u * 11 + 3) % older.length]!);
+  return picks.flatMap((s) => ask(s, 1, 2));
+}
+
+/** Two questions from every unit, at full difficulty. */
+export const RECITAL_PASS = 17;
+export const recital = (): Step[] =>
+  [0, 1].flatMap((half) => COURSE.map((u) => {
+    const s = skillsOf(u);
+    return { do: "ask", skill: s[Math.floor((half + Math.random()) * (s.length / 2))]!, level: 3 } as Step;
+  }));
 
 /** The first lesson not finished yet, or the last one when they all are. */
 export function nextLesson(done: Record<string, string>): { lesson: Lesson; unit: number; finished: boolean } {
