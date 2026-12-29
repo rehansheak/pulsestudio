@@ -94,7 +94,7 @@ export default function FivePage() {
               </p>
               <div className="row" style={{ marginTop: 12 }}>
                 <button className="btn line" disabled={playing} onClick={() => void play(tune(line))}><Glyph name="play" />Hear it</button>
-                <button className="btn" onClick={() => void shareWords(shareText(day, guesses, SITE)).then((x) => setSaid(x === "copied" ? "Copied" : ""))}>{said || "Share"}</button>
+                <button className="btn" onClick={() => void shareWords(shareText(day, guesses, `${SITE}/five`)).then((x) => setSaid(x === "copied" ? "Copied" : ""))}>{said || "Share"}</button>
               </div>
             </>
           ) : (
