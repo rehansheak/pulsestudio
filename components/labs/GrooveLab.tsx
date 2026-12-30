@@ -241,6 +241,7 @@ export default function GrooveLab({ lab }: GrooveLabProps) {
                 </div>
                 <input
                   type="range"
+                  aria-label="Speed in beats per minute"
                   min={60}
                   max={160}
                   value={bpm}

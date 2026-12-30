@@ -191,6 +191,7 @@ export default function ScalesLab({ lab }: ScalesLabProps) {
                 {scale.intervals.map((st, i) => (
                   <motion.button
                     key={i}
+                    aria-label={`Play note ${i + 1} of the scale`}
                     onClick={() => { recordActivity?.(1); void playPianoNote(noteFreq(st), 0.4); }}
                     animate={highlighted === i ? { scale: [1, 1.2, 1] } : {}}
                     className="flex-1 max-w-10 rounded-t-lg"

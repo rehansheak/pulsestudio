@@ -165,6 +165,7 @@ export default function SoundDesignLab({ lab }: SoundDesignLabProps) {
             </div>
             <input
               type="range"
+              aria-label="Frequency in hertz"
               min="110"
               max="1320"
               value={frequency}
@@ -181,6 +182,7 @@ export default function SoundDesignLab({ lab }: SoundDesignLabProps) {
             </div>
             <input
               type="range"
+              aria-label="Detune in cents"
               min="-50"
               max="50"
               value={detune}
