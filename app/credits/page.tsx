@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = { title: `Credits, ${APP_NAME}` };
@@ -15,14 +16,14 @@ const SOUND_CREDITS = [
     href: "https://theremin.music.uiowa.edu/MIShandpercussion.html",
   },
   {
-    title: "Iowa hi-hat",
+    title: "Hi-hat",
     detail: "University of Iowa MIS cymbals, hi-hat normal mf. Converted to MP3.",
     href: "https://theremin.music.uiowa.edu/MIScymbals.html",
   },
   {
-    title: "Bass drum, snare, closed hi-hat",
-    detail: "Wikimedia Commons drum-kit recordings: Bass drum.ogg, Snare drum unmuffled.ogg, Hi hat closed.ogg. Converted to MP3 and trimmed.",
-    href: "https://commons.wikimedia.org/wiki/Category:Sounds_of_drum-kit_instruments",
+    title: "Bass drum and snare",
+    detail: "Versilian Community Sample Library, by Versilian Studios. Released into the public domain with CC0. Trimmed and converted to MP3.",
+    href: "https://github.com/sgossner/VCSL",
   },
   {
     title: "Violin, flute, and marimba",
@@ -36,6 +37,7 @@ export default function CreditsPage() {
     <main>
       <article className="reading">
         <h1 className="title">Credits</h1>
+        <p className="head">Made by Rehan Sheak.</p>
         <p>Every sound in the app is a recording of a real instrument.</p>
         {SOUND_CREDITS.map((item) => (
           <section key={item.title}>
@@ -50,6 +52,9 @@ export default function CreditsPage() {
         </p>
         <h2>Lettering</h2>
         <p>Archivo, by Omnibus-Type. The clefs, sharp and flat are from Bravura, by Steinberg. Both use the SIL Open Font License.</p>
+        <h2>Code</h2>
+        <p>Built with React, Next.js and Capacitor. <Link href="/licenses">Read the licenses</Link>.</p>
+        <p>&copy; 2026 Rehan Sheak</p>
       </article>
     </main>
   );

@@ -30,10 +30,10 @@ test("marks say hit, next door, or further, and the share text never gives the t
   const line = fiveFor("2027-01-01");
   const miss = [0, ...line.slice(1).map((d) => (d ? d - 1 : 1))];
   const text = shareText("2027-01-01", [miss, line], "https://example.test");
-  assert.match(text, /^Doremigos 4, 2\/6 by ear\n🟨🟨🟨🟨\n🟩🟩🟩🟩\nhttps/);
+  assert.match(text, /^Doremigos, tune 4\. Found it by ear on try 2\.\n([⬆⬇]️ ){3}[⬆⬇]️\n🎵 🎵 🎵 🎵\nhttps/u);
   assert.ok(solved(line, line) && isDone([line], line) && !isDone([miss], line));
   assert.ok(isDone(Array(TRIES).fill(miss), line));
-  assert.match(shareText("2027-01-01", Array(TRIES).fill(miss), "x"), /X\/6/);
+  assert.match(shareText("2027-01-01", Array(TRIES).fill(miss), "x"), /It got away from me/);
   assert.equal(daysPlayed({ days: { a: [], b: [] } }), 2);
 });
 

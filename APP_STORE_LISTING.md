@@ -8,6 +8,10 @@ Nothing here claims anything the app doesn't do.
 
 **Category:** Music. Secondary: Education.
 
+**Copyright:** 2026 Rehan Sheak
+
+**Content rights:** Yes, it has third-party content, and we have the rights. The recordings are public domain or unrestricted, and the lettering is under the SIL Open Font License. See [CREDITS.md](./CREDITS.md).
+
 **Price:** Free. No in-app purchases.
 
 **Privacy policy:** https://pulsestudio-pi.vercel.app/privacy
@@ -43,7 +47,7 @@ You do something on every screen. Guess who's singing with the lights off. Tap b
 
 Each lesson adds a bar to a song you write. Pass a unit's check and somebody joins the band: drums, a bass, a flute. By the end it's a whole song, and it's yours to send.
 
-Today's five is a new tune every day. Six tries, all by ear, and everyone gets the same one.
+Today's five is a new tune every day. Five tries, all by ear, and everyone gets the same one.
 
 Skills fall asleep if you leave them alone. Practice wakes them up right before you'd forget, in rounds of a few minutes.
 

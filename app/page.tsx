@@ -12,7 +12,7 @@ import SongStrip from "@/components/SongStrip";
 import { stopAllAudio } from "@/lib/audio";
 import { CHECK_PASS, COURSE, LESSONS, type Lesson, RECITAL_PASS, type Step, checkFor, nextLesson, recital, skillsOf, unitOf } from "@/lib/course";
 import { localDay } from "@/lib/days";
-import { fiveFor, isDone, numberFor } from "@/lib/five";
+import { TRIES, fiveFor, isDone, numberFor } from "@/lib/five";
 import { restoreKept } from "@/lib/keep";
 import { useFive, useSong } from "@/lib/kept";
 import { changeLearner, readLearner, useLearner } from "@/lib/learner";
@@ -130,7 +130,7 @@ export default function LearnPage() {
               {now && done > 0 && (
                 <div className="today">
                   <button onClick={() => { band.stop(); router.push("/five"); }}>
-                    <strong>Today&rsquo;s five</strong>{fiveDone ? `No. ${numberFor(today)}, done` : guesses.length ? `${6 - guesses.length} tries left` : "One tune, six tries"}
+                    <strong>Today&rsquo;s five</strong>{fiveDone ? `No. ${numberFor(today)}, done` : guesses.length ? `${TRIES - guesses.length} ${TRIES - guesses.length === 1 ? "try" : "tries"} left` : "One tune, five tries"}
                   </button>
                   <button onClick={() => { band.stop(); router.push("/practice"); }}>
                     <strong>{due.length ? `${due.length} asleep` : "All awake"}</strong>{due.length > 1 ? "Wake them up" : due.length ? "Wake it up" : "Practice anyway"}

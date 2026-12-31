@@ -1,8 +1,8 @@
-// Today's five: one short tune, the same for everybody, found by ear in six tries.
+// Today's five: one short tune, the same for everybody, found by ear in five tries.
 // No browser APIs, so it can be tested.
 import { daysBetween } from "./days.ts";
 
-export const TRIES = 6;
+export const TRIES = 5;
 export const LENGTH = 5;
 /** The day before puzzle number 1. */
 const START = "2026-12-28";
@@ -49,13 +49,12 @@ export interface Played {
 export const NEVER: Played = { days: {} };
 export const isDone = (guesses: number[][], line: number[]) => guesses.length >= TRIES || guesses.some((g) => solved(g, line));
 
-const SQUARE: Record<Mark, string> = { hit: "🟩", near: "🟨", far: "⬛" };
-/** What you paste to a friend. It shows how it went without giving the tune away. */
+/** What you paste to a friend: a note where you had it, an arrow where the tune was higher or lower. It never names a note. */
 export function shareText(day: string, guesses: number[][], link: string): string {
   const line = fiveFor(day);
   const won = guesses.findIndex((g) => solved(g, line));
-  const rows = guesses.map((g) => g.slice(1).map((d, i) => SQUARE[markOf(d, line[i + 1]!)]).join(""));
-  return `Doremigos ${numberFor(day)}, ${won < 0 ? "X" : won + 1}/${TRIES} by ear\n${rows.join("\n")}\n${link}`;
+  const rows = guesses.map((g) => g.slice(1).map((d, i) => (d === line[i + 1] ? "🎵" : d < line[i + 1]! ? "⬆️" : "⬇️")).join(" "));
+  return `Doremigos, tune ${numberFor(day)}. ${won < 0 ? "It got away from me." : `Found it by ear on try ${won + 1}.`}\n${rows.join("\n")}\n${link}`;
 }
 /** Days played, ever. It only goes up. */
 export const daysPlayed = (p: Played) => Object.keys(p.days).length;

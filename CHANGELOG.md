@@ -3,6 +3,9 @@
 ## December 31, 2026
 
 - New name: Doremigos, from do-re-mi and amigos. It was PulseStudio. Saved progress carries over.
+- New bass drum and snare, from a public-domain library. They also start right on the beat. The old bass drum file began with a fifth of a second of quiet.
+- Today's five gives five tries. What you share is notes and arrows.
+- The licenses for the free code and lettering are in the app, under Credits.
 
 ## December 29, 2026, third pass
 

@@ -11,7 +11,7 @@ toward do. Mi just rests. You learn who they are by hearing where they want to g
 
 - **Learn:** forty lessons in ten units: Home, Beat, Steps, Chords, Reading, Keys, Groove, Distance, Color, Make. The first launch opens lesson one, with no menu. Each unit ends in a check, and the course ends in a recital.
 - **Your song:** every lesson adds one bar that you write. Every check you pass adds somebody to the band.
-- **Today's five:** one short tune a day, six tries, all by ear. Everyone gets the same one.
+- **Today's five:** one short tune a day, five tries, all by ear. Everyone gets the same one.
 - **Practice:** skills fall asleep when you leave them alone. A short mixed round wakes up the ones that are due.
 - **Tunes:** draw a tune with your finger and change it in twelve labs. Every version is kept and can be shared as sound.
 - **You:** a map of all 39 skills, your first answers beside your latest ones, and your song.
@@ -83,5 +83,7 @@ Capacitor project in `ios/`. See [RELEASE_IOS.md](./RELEASE_IOS.md) for getting 
 - Loudness changes volume only. One recording per piano note can't show how a harder strike changes the tone.
 - Bluetooth headphones add a delay the app can't measure, so use the speaker when you tap.
 - No accounts and no syncing. It doesn't listen through the microphone.
+
+© 2026 Rehan Sheak. The code here is public to read, not free to republish as your own app.
 
 Sounds are credited in [CREDITS.md](./CREDITS.md). Changes are in [CHANGELOG.md](./CHANGELOG.md).

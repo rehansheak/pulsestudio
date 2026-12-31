@@ -1,6 +1,6 @@
 // Sample-based audio engine.
 // Piano, violin, flute, marimba, woodblock, clave, hi-hat: University of Iowa MIS.
-// Kick, snare, hi-hat: Wikimedia Commons drum-kit recordings.
+// Kick, snare: Versilian Community Sample Library (CC0).
 
 import { buzz } from "./native";
 
@@ -208,7 +208,7 @@ async function loadSamples(ctx: AudioContext): Promise<void> {
   for (const { name } of PIANO_NOTES) {
     jobs.push(loadOne(ctx, pianoBuffers, name, `/samples/piano/${name}.mp3`));
   }
-  for (const name of ["kick", "snare", "hihat", "woodblock", "clave", "iowa-hihat"]) {
+  for (const name of ["kick", "snare", "woodblock", "clave", "iowa-hihat"]) {
     jobs.push(loadOne(ctx, percBuffers, name, `/samples/percussion/${name}.mp3`));
   }
   for (const { name } of VIOLIN_NOTES) {
@@ -484,20 +484,7 @@ export async function playSnare() {
 }
 
 export async function playHiHat() {
-  const ctx = await unlockAudio();
-  const iowa =
-    percBuffers.get("iowa-hihat") ??
-    (await loadOne(ctx, percBuffers, "iowa-hihat", "/samples/percussion/iowa-hihat.mp3"));
-  const fallback =
-    iowa ??
-    percBuffers.get("hihat") ??
-    (await loadOne(ctx, percBuffers, "hihat", "/samples/percussion/hihat.mp3"));
-  if (!fallback) {
-    lastPlay = "hihat:missing";
-    return;
-  }
-  playBuffer(ctx, fallback, { gain: 0.7, duration: 0.28 });
-  lastPlay = iowa ? "iowa-hihat" : "hihat";
+  await playPerc("iowa-hihat", 0.7, 0.28);
 }
 
 export async function playMetronomeBeats(bpm: number, count: number, onBeat?: (i: number) => void) {

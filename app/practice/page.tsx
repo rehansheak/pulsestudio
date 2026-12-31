@@ -75,7 +75,7 @@ export default function PracticePage() {
         <button className="btn wide" onClick={begin}>{due.length > 1 ? "Wake them up" : due.length ? "Wake it up" : "Mixed round"}</button>
       </div>
       <button className="fivecard" onClick={() => router.push("/five")}>
-        <span><strong>Today&rsquo;s five</strong>{isDone(guesses, line) ? "Done. A new tune tomorrow." : "One short tune, six tries, all by ear. Everyone gets the same one."}</span>
+        <span><strong>Today&rsquo;s five</strong>{isDone(guesses, line) ? "Done. A new tune tomorrow." : "One short tune, five tries, all by ear. Everyone gets the same one."}</span>
         <span className="row">{line.map((d, i) => <Note key={i} d={isDone(guesses, line) ? d : i ? 4 : 0} height={isDone(guesses, line) ? 52 + d * 5 : 62} dark={!isDone(guesses, line) && i > 0} delay={i * 300} />)}</span>
       </button>
       <ul className="dorm">

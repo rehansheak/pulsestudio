@@ -1,5 +1,7 @@
 # Credits
 
+Doremigos is made by Rehan Sheak. © 2026 Rehan Sheak.
+
 Doremigos uses recorded instruments. Files were converted and trimmed for the app.
 
 ## Recorded sound
@@ -8,7 +10,7 @@ Doremigos uses recorded instruments. Files were converted and trimmed for the ap
 - University of Iowa MIS woodblock and clave, mf. [Source](https://theremin.music.uiowa.edu/MIShandpercussion.html)
 - University of Iowa MIS hi-hat, normal mf. [Source](https://theremin.music.uiowa.edu/MIScymbals.html)
 - University of Iowa MIS violin arco, flute with vibrato, and marimba yarn mallets. [Violin](https://theremin.music.uiowa.edu/MISviolin.html), [Flute](https://theremin.music.uiowa.edu/MISflute.html), [Marimba](https://theremin.music.uiowa.edu/Mismarimba.html)
-- Wikimedia Commons drum-kit recordings: `Bass drum.ogg`, `Snare drum unmuffled.ogg`, `Hi hat closed.ogg`. [Category](https://commons.wikimedia.org/wiki/Category:Sounds_of_drum-kit_instruments)
+- Versilian Community Sample Library, by Versilian Studios, CC0 (public domain): `BDrumNew_hit_v7_rr2_Sum.wav` for the bass drum and `snare1_fff_rr1.wav` for the snare. [Source](https://github.com/sgossner/VCSL)
 
 Piano and percussion files were converted to mono MP3 and faded for web playback. Nearby piano notes are pitch-shifted from the nearest recorded key.
 
@@ -23,4 +25,8 @@ Piano and percussion files were converted to mono MP3 and faded for web playback
 ## Clefs, sharp and flat
 
 From Bravura by Steinberg, SIL Open Font License 1.1.
+
+## Licenses in the app
+
+The full text for the code and lettering is in the app under You, Credits, Read the licenses. `scripts/make_licenses.py` collects it.
 

@@ -8,7 +8,7 @@ const TABS: { path: string; label: string; also: string[] }[] = [
   { path: "/", label: "Learn", also: [] },
   { path: "/practice", label: "Practice", also: ["/five"] },
   { path: "/tunes", label: "Tunes", also: ["/labs", "/book"] },
-  { path: "/you", label: "You", also: ["/privacy", "/support", "/credits"] },
+  { path: "/you", label: "You", also: ["/privacy", "/support", "/credits", "/licenses"] },
 ];
 
 export default function AppNavigation() {
