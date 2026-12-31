@@ -10,7 +10,7 @@ Doremigos uses recorded instruments. Files were converted and trimmed for the ap
 - University of Iowa MIS woodblock and clave, mf. [Source](https://theremin.music.uiowa.edu/MIShandpercussion.html)
 - University of Iowa MIS hi-hat, normal mf. [Source](https://theremin.music.uiowa.edu/MIScymbals.html)
 - University of Iowa MIS violin arco, flute with vibrato, and marimba yarn mallets. [Violin](https://theremin.music.uiowa.edu/MISviolin.html), [Flute](https://theremin.music.uiowa.edu/MISflute.html), [Marimba](https://theremin.music.uiowa.edu/Mismarimba.html)
-- Versilian Community Sample Library, by Versilian Studios, CC0 (public domain): `BDrumNew_hit_v7_rr2_Sum.wav` for the bass drum and `snare1_fff_rr1.wav` for the snare. [Source](https://github.com/sgossner/VCSL)
+- Versilian Community Sample Library, by Sam Gossner and Versilian Studios, CC0 (public domain): `BDrumNew_hit_v7_rr2_Sum.wav` for the bass drum and `snare1_fff_rr1.wav` for the snare. [Source](https://github.com/sgossner/VCSL)
 
 Piano and percussion files were converted to mono MP3 and faded for web playback. Nearby piano notes are pitch-shifted from the nearest recorded key.
 
@@ -25,6 +25,8 @@ Piano and percussion files were converted to mono MP3 and faded for web playback
 ## Clefs, sharp and flat
 
 From Bravura by Steinberg, SIL Open Font License 1.1.
+
+The people, schools and companies named here didn't make this app and don't sponsor it. Their names and trademarks belong to them.
 
 ## Licenses in the app
 

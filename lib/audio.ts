@@ -156,15 +156,16 @@ export function stopAllAudio(): void {
 
 export async function unlockAudio(): Promise<AudioContext> {
   const ctx = getContext();
+  // Start loading first. Waking the sound up can wait for a tap, and the files shouldn't.
+  if (!samplesReady) {
+    samplesReady = loadSamples(ctx);
+  }
   if (ctx.state !== "running") {
     try {
       await ctx.resume();
     } catch {
       // Autoplay policies can reject until a later gesture.
     }
-  }
-  if (!samplesReady) {
-    samplesReady = loadSamples(ctx);
   }
   return ctx;
 }
@@ -181,7 +182,8 @@ export function preloadAudio(): void {
 async function decodeUrl(ctx: AudioContext, url: string): Promise<AudioBuffer | null> {
   try {
     const res = await fetch(url);
-    if (!res.ok) return null;
+    // Inside the iPhone app a sound file arrives whole but with no status, so it reads as 0 and not ok.
+    if (!res.ok && res.status !== 0) return null;
     const raw = await res.arrayBuffer();
     return await ctx.decodeAudioData(raw.slice(0));
   } catch {
@@ -221,6 +223,9 @@ async function loadSamples(ctx: AudioContext): Promise<void> {
     jobs.push(loadOne(ctx, marimbaBuffers, name, `/samples/marimba/${name}.mp3`));
   }
   await Promise.all(jobs);
+  // How many sounds are ready. The iPhone build reads this to check that none went missing.
+  const ready = [pianoBuffers, percBuffers, violinBuffers, fluteBuffers, marimbaBuffers].reduce((n, bank) => n + bank.size, 0);
+  document.documentElement.dataset.sounds = String(ready);
 }
 
 function nearestNote(frequency: number, notes: { name: string; midi: number }[]) {

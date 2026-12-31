@@ -16,12 +16,14 @@ export default function AudioLifecycle() {
     window.addEventListener("pointerdown", unlock);
     window.addEventListener("keydown", unlock);
     window.addEventListener("touchstart", unlock);
+    window.addEventListener("touchend", unlock); // Safari only lets sound start once the finger lifts.
     startNative();
     preloadAudio();
     return () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
       window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("touchend", unlock);
     };
   }, []);
 

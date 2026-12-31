@@ -4,6 +4,7 @@
 
 - New name: Doremigos, from do-re-mi and amigos. It was PulseStudio. Saved progress carries over.
 - New bass drum and snare, from a public-domain library. They also start right on the beat. The old bass drum file began with a fifth of a second of quiet.
+- Fixed: the iPhone app loaded no sounds at all. Every push now checks that a simulated iPhone has all of them.
 - Today's five gives five tries. What you share is notes and arrows.
 - The licenses for the free code and lettering are in the app, under Credits.
 

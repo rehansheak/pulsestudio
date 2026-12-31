@@ -10,8 +10,25 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // An ear-training app has to be heard when the ring switch is on silent.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
+        #if DEBUG
+        reportSounds()
+        #endif
         return true
     }
+
+    #if DEBUG
+    /// Writes how many sounds the app has ready to a file, so the GitHub build can check that none went missing.
+    private func reportSounds() {
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            let page = (self?.window?.rootViewController as? CAPBridgeViewController)?.webView
+            page?.evaluateJavaScript("document.documentElement.dataset.sounds || 'loading'") { result, _ in
+                guard let count = result as? String else { return }
+                let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                try? count.write(to: folder.appendingPathComponent("sounds.txt"), atomically: true, encoding: .utf8)
+            }
+        }
+    }
+    #endif
 
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.

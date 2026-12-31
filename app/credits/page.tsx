@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: `Credits, ${APP_NAME}` };
 
 const SOUND_CREDITS = [
   {
-    title: "Steinway B piano, mf, C2–C6",
-    detail: "University of Iowa Musical Instrument Samples. Recorded by Lawrence Fritts. The studio states the samples may be downloaded and used without restriction. Converted from AIFF to mono MP3 and faded for the browser.",
+    title: "Piano",
+    detail: "University of Iowa Electronic Music Studios, Musical Instrument Samples. A Steinway B grand, recorded by Lawrence Fritts. The studio states the samples may be downloaded and used without restriction. Converted from AIFF to mono MP3 and faded for the browser.",
     href: "https://theremin.music.uiowa.edu/MISpiano.html",
   },
   {
@@ -22,7 +22,7 @@ const SOUND_CREDITS = [
   },
   {
     title: "Bass drum and snare",
-    detail: "Versilian Community Sample Library, by Versilian Studios. Released into the public domain with CC0. Trimmed and converted to MP3.",
+    detail: "Versilian Community Sample Library, by Sam Gossner and Versilian Studios. Released into the public domain with CC0. Trimmed and converted to MP3.",
     href: "https://github.com/sgossner/VCSL",
   },
   {
@@ -54,6 +54,11 @@ export default function CreditsPage() {
         <p>Archivo, by Omnibus-Type. The clefs, sharp and flat are from Bravura, by Steinberg. Both use the SIL Open Font License.</p>
         <h2>Code</h2>
         <p>Built with React, Next.js and Capacitor. <Link href="/licenses">Read the licenses</Link>.</p>
+        <h2>Thank you</h2>
+        <p>
+          The lessons, characters and icon were made for {APP_NAME}. The people, schools and companies named here
+          didn&rsquo;t make this app and don&rsquo;t sponsor it. Their names and trademarks belong to them.
+        </p>
         <p>&copy; 2026 Rehan Sheak</p>
       </article>
     </main>
