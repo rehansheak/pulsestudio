@@ -1,7 +1,7 @@
 // Pages come from the network first, with the last good copy as a fallback.
 // Sounds and built files never change under the same name, so they are
 // kept after the first visit and work offline.
-const CACHE = "pulsestudio-v6";
+const CACHE = "pulsestudio-v7";
 const KEEP = /^\/(samples|_next\/static)\//;
 
 self.addEventListener("install", () => self.skipWaiting());

@@ -55,7 +55,7 @@ export function shareText(day: string, guesses: number[][], link: string): strin
   const line = fiveFor(day);
   const won = guesses.findIndex((g) => solved(g, line));
   const rows = guesses.map((g) => g.slice(1).map((d, i) => SQUARE[markOf(d, line[i + 1]!)]).join(""));
-  return `PulseStudio ${numberFor(day)}, ${won < 0 ? "X" : won + 1}/${TRIES} by ear\n${rows.join("\n")}\n${link}`;
+  return `Doremigos ${numberFor(day)}, ${won < 0 ? "X" : won + 1}/${TRIES} by ear\n${rows.join("\n")}\n${link}`;
 }
 /** Days played, ever. It only goes up. */
 export const daysPlayed = (p: Played) => Object.keys(p.days).length;

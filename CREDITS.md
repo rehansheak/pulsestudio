@@ -1,6 +1,6 @@
 # Credits
 
-PulseStudio uses recorded instruments. Files were converted and trimmed for the app.
+Doremigos uses recorded instruments. Files were converted and trimmed for the app.
 
 ## Recorded sound
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## December 31, 2026
+
+- New name: Doremigos, from do-re-mi and amigos. It was PulseStudio. Saved progress carries over.
+
 ## December 29, 2026, third pass
 
 **A course you can finish**

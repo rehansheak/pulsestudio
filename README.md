@@ -1,4 +1,4 @@
-# PulseStudio
+# Doremigos
 
 Learn to hear, read and write music by ear, from one note to a song of your own.
 

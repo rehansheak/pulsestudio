@@ -2,7 +2,7 @@
 
 Nothing here claims anything the app doesn't do.
 
-**Name:** PulseStudio
+**Name:** Doremigos
 
 **Subtitle (30 max):** Hear it, read it, write it
 
@@ -22,7 +22,7 @@ Nothing here claims anything the app doesn't do.
 
 ## Description
 
-You already know more music than you think. Someone sings a line, stops one note early, and you feel it hanging there. PulseStudio starts with that feeling and teaches you what it is.
+You already know more music than you think. Someone sings a line, stops one note early, and you feel it hanging there. Doremigos starts with that feeling and teaches you what it is.
 
 The seven notes are characters, and each one acts out its job. Do is home. Ti is half a step away and can't stand it. Mi could rest all day. Once you know them, you can hear them in anything.
 

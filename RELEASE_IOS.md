@@ -1,4 +1,4 @@
-# Putting PulseStudio on the App Store
+# Putting Doremigos on the App Store
 
 You don't need to own a Mac. GitHub builds the app on one of its own and sends it to Apple.
 Apple does need an adult: you have to be the legal age of majority to join its developer program.
@@ -34,8 +34,9 @@ At [appstoreconnect.apple.com](https://appstoreconnect.apple.com), once the memb
 1. **Business:** accept any agreement that's waiting.
 2. At [developer.apple.com/account](https://developer.apple.com/account) open **Identifiers**, press **+**, choose
    App IDs, then App. Bundle ID (explicit): `com.rehansheak.pulsestudio`. No capabilities needed.
-3. **Apps**, **+**, **New App.** iOS, name **PulseStudio**, English (U.S.), the bundle ID above, SKU `pulsestudio`.
-   If the name is taken, use "PulseStudio: Learn Music".
+   (The app was called PulseStudio first. Nobody sees this ID, so it kept the old name.)
+3. **Apps**, **+**, **New App.** iOS, name **Doremigos**, English (U.S.), the bundle ID above, SKU `doremigos`.
+   If the name is taken, use "Doremigos: Learn Music".
 4. **Users and Access**, **Integrations**, **App Store Connect API**, **Team Keys**, **+**. Access: **Admin**, because
    signing the app needs it. Download the key. Apple lets you download it once.
 
